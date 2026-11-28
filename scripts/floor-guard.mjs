@@ -240,7 +240,8 @@ for (const r of removedRules) {
 
 // Approved exceptions: an E row of CONSTRAINTS.md with its six cells filled and a «Caduca» date
 // (YYYY-MM-DD) not yet past. The row itself may be added, and it covers an assertion removed from
-// a file its «Ruta» names when its «Regla» quotes the assertion. An expired row covers nothing.
+// a file its «Ruta» names when its «Regla» quotes the assertion, and a test file deleted when its
+// «Ruta» names it. An expired row covers nothing.
 const today = new Date().toISOString().slice(0, 10);
 const approved = (() => {
   let text = '';
@@ -260,6 +261,7 @@ const isAccepted = (f) =>
   approved.some(({ row, cells: [, rule, path] }) => {
     if (f.rule === 'new-exception') return row === f.full;
     if (f.rule === 'assertion-removed') return path.includes(f.file) && rule.includes(f.full);
+    if (f.rule === 'test-deleted') return path.includes(f.file);
     return false;
   });
 const findings = raw.filter((f) => !isAccepted(f));
