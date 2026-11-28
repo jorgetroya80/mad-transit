@@ -1,7 +1,7 @@
 import type { ArrivalRef } from '@/entities/bus-stop';
 import type { MapLocation } from '@/shared/lib';
 import { BottomSheet } from '@/shared/ui';
-import { StopSheetBody, StopSheetHeader } from '@/widgets/bus-stop-detail';
+import { StopSheetBody, StopSheetHeader, StopStripLabel } from '@/widgets/bus-stop-detail';
 import type { useSheetSnap } from '../model/useSheetSnap';
 import { BusPanel } from './BusPanel';
 
@@ -24,11 +24,17 @@ export function BusMobileSheet({
 }: BusMobileSheetProps) {
   return (
     <BottomSheet
-      label="Paradas"
+      label={selectedStop === undefined ? 'Paradas' : 'Detalle de la parada'}
       snap={sheet.snap}
       onSnapChange={sheet.setSnap}
-      hideLabel="Ocultar lista"
-      collapsedLabel="Mostrar paradas cercanas"
+      hideLabel={sheet.hideLabel}
+      collapsedLabel={
+        selectedStop === undefined ? (
+          'Mostrar paradas cercanas'
+        ) : (
+          <StopStripLabel number={selectedStop} center={location.center} />
+        )
+      }
       header={
         selectedStop === undefined ? undefined : (
           <StopSheetHeader number={selectedStop} center={location.center} />
