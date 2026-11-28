@@ -2,10 +2,10 @@ import type { ArrivalRef } from '@/entities/bus-stop';
 import { formatDistance } from '@/entities/station';
 import { useSelectedStop } from '@/features/select-stop';
 import type { GeoPosition } from '@/shared/lib';
-import { EmptyState, IconButton, Spinner, StaleNotice, Tag } from '@/shared/ui';
-import { type LineRow, toLineRows } from '../lib/toLineRows';
+import { EmptyState, IconButton, Spinner, StaleNotice } from '@/shared/ui';
 import { type StopDetail, useStopDetail } from '../model/useStopDetail';
 import { Arrivals } from './Arrivals';
+import { SheetLines } from './SheetLines';
 import { StopLoadError } from './StopLoadError';
 
 type BusStopDetailProps = {
@@ -61,35 +61,6 @@ function StopHeader({
   );
 }
 
-function LineLabel({ row }: { row: LineRow }) {
-  return (
-    <span className="flex shrink-0 flex-col items-start gap-1">
-      <Tag label={row.label} />
-      {row.isNight ? <span className="text-caption text-fg-muted">Nocturno</span> : null}
-    </span>
-  );
-}
-
-function LineList({ rows }: { rows: readonly LineRow[] }) {
-  return (
-    <ul aria-label="Líneas de la parada" className="flex flex-col">
-      {rows.map((row) => (
-        <li
-          key={`${row.label} ${row.towards}`}
-          className="flex items-start gap-3 border-t border-line-subtle py-2.5"
-        >
-          <LineLabel row={row} />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-label text-fg">{row.towards}</span>
-            <span className="text-meta text-fg-muted">{row.schedule}</span>
-            <span className="text-meta text-fg-muted">{`Cada ${row.frequency}`}</span>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Pending({ detail }: { detail: StopDetail }) {
   if (detail.isError) return <StopLoadError detail={detail} />;
   return (
@@ -114,7 +85,7 @@ export function BusStopDetail({ number, center, shownArrival, onToggleOnMap }: B
       {detail.stop ? (
         <>
           <Arrivals number={number} shownArrival={shownArrival} onToggleOnMap={onToggleOnMap} />
-          <LineList rows={toLineRows(detail.stop.lines)} />
+          <SheetLines lines={detail.stop.lines} />
         </>
       ) : (
         <Pending detail={detail} />

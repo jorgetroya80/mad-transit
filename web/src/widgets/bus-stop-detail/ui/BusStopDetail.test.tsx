@@ -71,8 +71,8 @@ describe('BusStopDetail', () => {
     await renderDetail();
 
     const lines = await findLines();
-    expect(within(lines).getByText('Cibeles')).toBeInTheDocument();
-    expect(within(lines).getByText('23:30–05:30')).toBeInTheDocument();
+    expect(within(lines).getByText('Hacia Cibeles')).toBeInTheDocument();
+    expect(within(lines).getByText(/^23:30–05:30 · cada /)).toBeInTheDocument();
     expect(within(lines).getByText('Nocturno')).toBeInTheDocument();
     expect(within(lines).getByText(/8–12 min/)).toBeInTheDocument();
     expect(within(lines).getAllByText('Nocturno')).toHaveLength(1);
