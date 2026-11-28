@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import type { ArrivalRef } from '@/entities/bus-stop';
 import type { MapLocation } from '@/shared/lib';
 import { BottomSheet } from '@/shared/ui';
@@ -7,6 +8,10 @@ import { BusPanel } from './BusPanel';
 
 type BusMobileSheetProps = {
   sheet: ReturnType<typeof useSheetSnap>;
+  // Where the page puts the focus that would be lost: see useStopListFocusReturn.
+  panelRef: Ref<HTMLDivElement>;
+  handleRef: Ref<HTMLButtonElement>;
+  detailHeadingRef: Ref<HTMLHeadingElement>;
   location: MapLocation;
   // The stop in ?stop, if any: it takes the list's place.
   selectedStop: string | undefined;
@@ -17,6 +22,9 @@ type BusMobileSheetProps = {
 // The nearby stops, or the open stop in their place with its header in the sheet's fixed slot.
 export function BusMobileSheet({
   sheet,
+  panelRef,
+  handleRef,
+  detailHeadingRef,
   location,
   selectedStop,
   shownArrival,
@@ -28,6 +36,7 @@ export function BusMobileSheet({
       snap={sheet.snap}
       onSnapChange={sheet.setSnap}
       hideLabel={sheet.hideLabel}
+      handleRef={handleRef}
       collapsedLabel={
         selectedStop === undefined ? (
           'Mostrar paradas cercanas'
@@ -37,12 +46,18 @@ export function BusMobileSheet({
       }
       header={
         selectedStop === undefined ? undefined : (
-          <StopSheetHeader number={selectedStop} center={location.center} />
+          <StopSheetHeader
+            number={selectedStop}
+            center={location.center}
+            headingRef={detailHeadingRef}
+          />
         )
       }
     >
       {selectedStop === undefined ? (
-        <BusPanel location={location} layout="mobile" />
+        <div ref={panelRef}>
+          <BusPanel location={location} layout="mobile" />
+        </div>
       ) : (
         <StopSheetBody
           number={selectedStop}

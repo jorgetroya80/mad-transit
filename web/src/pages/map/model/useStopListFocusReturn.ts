@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { type RefObject, useCallback, useEffect, useRef } from 'react';
 
 // DOM contract of widgets/bus-stop-list: its section carries `data-stop-list` and a focusable
 // heading; each row, `data-stop-number` on its <li>, around the row's button.
@@ -16,13 +16,30 @@ function rowButton(panel: HTMLElement, number: string): HTMLElement | undefined 
   return row?.querySelector<HTMLElement>('button') ?? undefined;
 }
 
-// On desktop the list stays beside the stop card, so opening a stop never moves the focus. The
-// card's close button unmounts with it: on close the focus goes back to the row the stop was
-// opened from, or to the list heading when it came from the map, the search or a link.
-export function useStopListFocusReturn(openStop: string | undefined) {
+// Inert in the hidden sheet, the list cannot hold the focus: no target then.
+function listFocusTarget(panel: HTMLElement, origin: string | undefined, closedStop: string) {
+  if (panel.closest('[inert]')) return undefined;
+  const row = origin === closedStop ? rowButton(panel, closedStop) : undefined;
+  return row ?? panel.querySelector<HTMLElement>(HEADING_SELECTOR) ?? undefined;
+}
+
+// Where the focus goes in the mobile sheet, which swaps the list and the open stop in place.
+type SheetFocusTargets = {
+  // The row a stop opens from unmounts with the list.
+  detailHeading: RefObject<HTMLElement | null>;
+  // Takes the focus back when the list cannot, as when it comes back in the hidden sheet.
+  listFallback: RefObject<HTMLElement | null>;
+};
+
+// On close the focus goes back to the row the stop was opened from, or to the list heading when
+// it came from the map, the search or a link. On desktop the list stays beside the stop card, so
+// opening a stop never moves the focus. In the sheet (`sheet`) the row unmounts: a stop opened
+// from it moves the focus to the stop name.
+export function useStopListFocusReturn(openStop: string | undefined, sheet?: SheetFocusTargets) {
   const panelRef = useRef<HTMLElement | null>(null);
   const originRef = useRef<string | undefined>(undefined);
   const lastOpenRef = useRef(openStop);
+  const { detailHeading, listFallback } = sheet ?? {};
 
   // Listens to the rows' clicks bubbling up (Enter and Space on a button click it too).
   const attachPanel = useCallback((panel: HTMLElement | null) => {
@@ -40,16 +57,23 @@ export function useStopListFocusReturn(openStop: string | undefined) {
   }, []);
 
   useEffect(() => {
-    const closedStop = lastOpenRef.current;
+    const previousStop = lastOpenRef.current;
     lastOpenRef.current = openStop;
-    const panel = panelRef.current;
-    if (closedStop === undefined || openStop !== undefined || !panel) return;
 
-    const origin = originRef.current;
-    originRef.current = undefined;
-    const row = origin === closedStop ? rowButton(panel, closedStop) : undefined;
-    (row ?? panel.querySelector<HTMLElement>(HEADING_SELECTOR))?.focus();
-  }, [openStop]);
+    function returnFocusToList(closedStop: string) {
+      const origin = originRef.current;
+      originRef.current = undefined;
+      const panel = panelRef.current;
+      if (!panel) return;
+      (listFocusTarget(panel, origin, closedStop) ?? listFallback?.current)?.focus();
+    }
+
+    if (previousStop === undefined && openStop !== undefined) {
+      if (openStop === originRef.current) detailHeading?.current?.focus();
+    } else if (previousStop !== undefined && openStop === undefined) {
+      returnFocusToList(previousStop);
+    }
+  }, [openStop, detailHeading, listFallback]);
 
   return attachPanel;
 }

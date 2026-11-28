@@ -82,7 +82,7 @@ T1 y T2 no dependen entre sí, y T4 y T5 tampoco. Van en serie porque comparten 
   - Archivos: `pages/map/ui/{BusMobilePage,SheetStripLabel,BusPages.test}.tsx`, `widgets/bus-stop-detail/index.ts` (si exporta `useStopDetail`).
   - Dependencias: T3.
 
-- [ ] **T5: el foco va al nombre y vuelve a la fila** (S, ~45 min)
+- [x] **T5: el foco va al nombre y vuelve a la fila** (S, ~45 min)
   - Descripción: test primero en `useStopListFocusReturn.test.tsx`. El hook gana un segundo argumento opcional `sheet: { detailHeading, listFallback }`. Con él, al abrir una parada desde una fila, enfoca `detailHeading`. Al cerrarla, enfoca la fila, el encabezado «Paradas cercanas» o, si el panel está dentro de un `[inert]`, `listFallback`. En `BusMobilePage`, el `ref` va en el contenedor de la lista del sheet, `detailHeading` en `StopSheetHeader` y `listFallback` en el asa (`handleRef`) (supuesto 12).
   - Aceptación:
     - Abrir desde la fila mueve el foco al nombre. Cerrar con «Volver a la lista», con `Escape` o con atrás lo devuelve a esa fila (SC4).
@@ -94,7 +94,7 @@ T1 y T2 no dependen entre sí, y T4 y T5 tampoco. Van en serie porque comparten 
 
 ### Checkpoint final
 
-- [ ] Prueba manual en `pnpm --filter web dev:mock` a 390 px, contra el tablero «Bus · móvil — parada abierta (patrón BiciMAD)»:
+- [x] Prueba manual en `pnpm --filter web dev:mock` a 390 px, contra el tablero «Bus · móvil — parada abierta (patrón BiciMAD)»:
   - `/?service=bus&stop=72`: sin popup y con el icono marcado;
   - scroll con la cabecera fija y las líneas en filas;
   - «Ver en el mapa» con la parada y el autobús encima del sheet;
@@ -102,8 +102,8 @@ T1 y T2 no dependen entre sí, y T4 y T5 tampoco. Van en serie porque comparten 
   - cerrar con «Volver a la lista», con `Escape` y con atrás, y ver el foco;
   - `stop=99999`.
   A 1440 px, el escritorio igual que antes, sin popup (SC7).
-- [ ] `pnpm check:task` en verde salvo el aviso `test-deleted` de `StopPopup.test.tsx`, con el resultado real en el changelog (SC8).
-- [ ] `vitest-axe` sobre el sheet con una parada abierta (en T3).
+- [x] `pnpm check:task` en verde salvo el aviso `test-deleted` de `StopPopup.test.tsx`, con el resultado real en el changelog (SC8).
+- [x] `vitest-axe` sobre el sheet con una parada abierta (en T3).
 - [ ] Permiso del usuario para hacer push, abrir el PR y hacer el merge. Tras el merge, la spec, el plan y el capability map pasan a `implemented` en un PR `docs`.
 
 ## Riesgos
@@ -129,3 +129,5 @@ Ninguna.
 - 2026-11-28: T2 hecha. `SheetLines` pinta el `h3` «Líneas de esta parada · horario de hoy» y una `ListItem` `sm` por línea: `Tag` (`inverse` y `ring` en las nocturnas), «Hacia …», «horario · cada …» (solo el horario sin frecuencia) y «Nocturno» como `trailingCaption`. `BusStopDetail` la usa y pierde `LineList` y `LineLabel`. 5 tests nuevos en `SheetLines.test.tsx`, en rojo primero porque el módulo no existía. En `BusStopDetail.test.tsx` se reescriben 2 aserciones al texto nuevo («Hacia Cibeles» y «23:30–05:30 · cada …»), que comprueban más que antes; el floor guard las marca como quitadas y van en la fila E2, aprobado por el usuario. `pnpm check:task` falla solo en el floor guard por el `test-deleted` de T1; el resto pasa por separado: 2521 tests, 1 `skip` que ya existía, 100 % de las líneas cambiadas cubiertas, lint y `depcruise` sin errores.
 - 2026-11-28: T3 hecha. `StopSheetHeader` (`Card` plano con «Volver a la lista», meta, título y `headingRef`, `onEscape`) va en el slot `header` del sheet y `StopSheetBody` (`useCloseOnEscape`) en su cuerpo: dirección, `StaleNotice`, «Próximas llegadas» (`h3`, `showUpdated`) y `SheetLines`; «Parada no encontrada» con el texto del tablero e icono `pin`. `BusStopDetail.tsx` se borra y su test se renombra con `git mv` a `StopSheet.test.tsx`, así que el floor guard no lo ve como borrado; la fila E2 apunta a la nueva ruta. Sale `BusMobileSheet` de `BusMobilePage` (el lint pide funciones de ≤ 50 líneas), como `MobileSheet` en BiciMAD. `BusPanel` solo lista. Para no repetir código con la ficha de escritorio salen `lib/stopMeta.ts` y `ui/StopPending.tsx`. Tests en rojo primero: 1 de página (cabecera fuera del cuerpo que hace scroll) y 5 del widget (texto de no encontrada con «Parada 99999» en la cabecera, orden del cuerpo con «Actualizado», `Escape` desde la cabecera y desde el cuerpo, axe). `pnpm check:task` falla solo en el floor guard por el `test-deleted` de T1; el resto pasa: 2533 tests, 1 `skip` que ya existía, 100 % de 20 líneas cambiadas cubiertas, lint y `depcruise` sin errores.
 - 2026-11-28: T4 hecha. Con una parada abierta, `BusMobileSheet` llama al sheet «Detalle de la parada», toma el asa de `useSheetSnap(...).hideLabel` («Ocultar detalle») y la franja de `StopStripLabel`: «Mostrar detalle · <nombre>», «Parada 72» mientras carga y «Parada no encontrada» con un `404`. `StopStripLabel` vive en el widget `bus-stop-detail` y no en `SheetStripLabel.tsx`, para no exportar `useStopDetail`. 4 tests nuevos en `BusPages.test.tsx`, en rojo primero. Una aserción de «abre el sheet cuando llega ?stop» pasa de «Ocultar lista» a «Ocultar detalle», como pide la spec; va en la fila E2, aprobado por el usuario. `pnpm check:task` falla solo en el floor guard por el `test-deleted` de T1; el resto pasa: 2539 tests, 1 `skip` que ya existía, 100 % de 73 líneas cambiadas cubiertas, lint y `depcruise` sin errores.
+- 2026-11-28: T5 hecha. `useStopListFocusReturn` gana el argumento opcional `sheet: { detailHeading, listFallback }`, como `useListFocusReturn`: con él, una parada abierta desde su fila mueve el foco al nombre, y al cerrar el foco va a la fila, al encabezado «Paradas cercanas» o, si la lista vuelve dentro del sheet oculto (`inert`), al asa. Sin él, el escritorio no cambia: sus 5 tests pasan sin tocarlos. `BusMobilePage` crea los `ref` y `BusMobileSheet` los pone en el asa, en el título de `StopSheetHeader` y en un `div` alrededor de la lista. Tests en rojo primero: 2 de los 4 nuevos del hook (los otros 2 ya los cumplía) y 2 de página (abrir desde la fila y cerrar; cerrar tras abrir desde un enlace). `pnpm check:task` falla solo en el floor guard por el `test-deleted` de T1; el resto pasa: 2545 tests, 1 `skip` que ya existía, 100 % de 98 líneas cambiadas cubiertas, lint y `depcruise` sin errores.
+- 2026-11-28: checkpoint final, prueba manual aprobada por el usuario. `pnpm check:task` falla solo en el floor guard por el `test-deleted` de `StopPopup.test.tsx` (aceptado); el resto en verde tras T5.

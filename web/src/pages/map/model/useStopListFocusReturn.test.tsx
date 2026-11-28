@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useStopListFocusReturn } from './useStopListFocusReturn';
@@ -91,5 +92,76 @@ describe('useStopListFocusReturn', () => {
     rerender(<Page openStop="72" />);
 
     expect(row('72')).toHaveFocus();
+  });
+});
+
+// The mobile sheet: the list unmounts while a stop is open, and the hidden sheet is inert.
+function SheetPage({ openStop, isHidden = false }: { openStop?: string; isHidden?: boolean }) {
+  const detailHeading = useRef<HTMLHeadingElement>(null);
+  const listFallback = useRef<HTMLButtonElement>(null);
+  const panelRef = useStopListFocusReturn(openStop, { detailHeading, listFallback });
+  return (
+    <>
+      <button ref={listFallback} type="button">
+        Ocultar
+      </button>
+      <section inert={isHidden}>
+        {openStop === undefined ? (
+          <div ref={panelRef}>
+            <section data-stop-list="">
+              <h3 tabIndex={-1}>Paradas cercanas</h3>
+              <ul>
+                <li data-stop-number="72">
+                  <button type="button">Parada 72</button>
+                </li>
+              </ul>
+            </section>
+          </div>
+        ) : (
+          <h2 ref={detailHeading} tabIndex={-1}>
+            Puerta del Sol
+          </h2>
+        )}
+      </section>
+    </>
+  );
+}
+
+describe('useStopListFocusReturn in the sheet', () => {
+  it('moves the focus to the stop name when the stop opens from its row', async () => {
+    const { rerender } = render(<SheetPage />);
+    await userEvent.click(row('72'));
+
+    rerender(<SheetPage openStop="72" />);
+
+    expect(screen.getByRole('heading', { name: 'Puerta del Sol' })).toHaveFocus();
+  });
+
+  it('leaves the focus where it is when the stop opens from elsewhere', () => {
+    const { rerender } = render(<SheetPage />);
+
+    rerender(<SheetPage openStop="72" />);
+
+    expect(document.body).toHaveFocus();
+  });
+
+  it('returns the focus to the row once the list is back', async () => {
+    const { rerender } = render(<SheetPage />);
+    await userEvent.click(row('72'));
+    rerender(<SheetPage openStop="72" />);
+
+    rerender(<SheetPage />);
+
+    expect(row('72')).toHaveFocus();
+  });
+
+  it('gives the focus to the fallback when the list comes back in the hidden sheet', async () => {
+    const { rerender } = render(<SheetPage />);
+    await userEvent.click(row('72'));
+    rerender(<SheetPage openStop="72" isHidden />);
+
+    rerender(<SheetPage isHidden />);
+
+    expect(screen.getByRole('button', { name: 'Ocultar' })).toHaveFocus();
   });
 });

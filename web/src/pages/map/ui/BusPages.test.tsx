@@ -244,6 +244,26 @@ describe('bus pages', () => {
       expect(sheetHandle('Mostrar detalle · Parada no encontrada')).toBeInTheDocument();
     });
 
+    it('moves the focus to the stop name when it opens from its row, and back on close', async () => {
+      const user = userEvent.setup();
+      await renderBus('/?service=bus');
+
+      await user.click(await screen.findByRole('button', { name: STOP_LABEL }));
+      expect(await screen.findByRole('heading', { name: 'Puerta del Sol' })).toHaveFocus();
+      await user.click(screen.getByRole('button', { name: 'Volver a la lista' }));
+
+      expect(await screen.findByRole('button', { name: STOP_LABEL })).toHaveFocus();
+    });
+
+    it('focuses the list heading when a stop opened from a link closes', async () => {
+      const user = userEvent.setup();
+      await renderBus('/?service=bus&stop=72');
+
+      await user.click(await screen.findByRole('button', { name: 'Volver a la lista' }));
+
+      expect(await screen.findByRole('heading', { name: 'Paradas cercanas' })).toHaveFocus();
+    });
+
     it('marks the stop of ?stop on the map without a popup', async () => {
       await renderBus('/?service=bus&stop=72');
 

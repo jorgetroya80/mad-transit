@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { ServiceToggle } from '@/features/select-service';
 import { useSelectedStop } from '@/features/select-stop';
 import { type GeoPosition, useMapLocation, useUserFocus } from '@/shared/lib';
@@ -6,6 +7,7 @@ import { TransitSearch } from '@/widgets/transit-search';
 import { useMapFocusPadding } from '../model/useMapFocusPadding';
 import { useShownArrival } from '../model/useShownArrival';
 import { useSheetSnap } from '../model/useSheetSnap';
+import { useStopListFocusReturn } from '../model/useStopListFocusReturn';
 import { BusMobileSheet } from './BusMobileSheet';
 import { RecenterButton } from './RecenterButton';
 
@@ -16,6 +18,12 @@ export function BusMobilePage() {
   const { number } = useSelectedStop();
   const { shownArrival, toggleOnMap } = useShownArrival(number);
   const sheet = useSheetSnap(number);
+  const handleRef = useRef<HTMLButtonElement>(null);
+  const detailHeadingRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useStopListFocusReturn(number, {
+    detailHeading: detailHeadingRef,
+    listFallback: handleRef,
+  });
   const focusPadding = useMapFocusPadding(sheet.snap);
   const { focusSelected, focusSelection, locate } = useUserFocus(number, location.locate);
 
@@ -33,6 +41,9 @@ export function BusMobilePage() {
       )}
       <BusMobileSheet
         sheet={sheet}
+        panelRef={panelRef}
+        handleRef={handleRef}
+        detailHeadingRef={detailHeadingRef}
         location={location}
         selectedStop={number}
         shownArrival={shownArrival}
