@@ -4,7 +4,6 @@ import { type GeoPosition, useKeptFocus } from '@/shared/lib';
 import { BaseMap, type FocusPadding, type MapControlsOptions } from '@/shared/ui';
 import { BUS_POINT_ID } from '../lib/toBusPoint';
 import { useMapPoints } from '../model/useMapPoints';
-import { StopPopup } from './StopPopup';
 
 type BusStopsMapProps = {
   // Where the nearby stops are searched for; undefined while the location is pending.
@@ -21,8 +20,6 @@ type BusStopsMapProps = {
   controls?: MapControlsOptions;
   // The bus to draw beside the selected stop: its position comes from the stop's arrivals.
   shownArrival?: ArrivalRef;
-  // False keeps the selected stop marked without its popup, for pages that show the stop elsewhere.
-  showPopup?: boolean;
   className?: string;
 };
 
@@ -36,19 +33,12 @@ export function BusStopsMap({
   onSelect,
   controls,
   shownArrival,
-  showPopup = true,
   className,
 }: BusStopsMapProps) {
-  const { number, select, clear } = useSelectedStop();
+  const { number, select } = useSelectedStop();
   const { points, fitPoints } = useMapPoints(center, number, shownArrival);
   const selected = points.find((point) => point.id === number);
   const focus = useKeptFocus(selected && focusSelected ? selected : undefined, mapCenter);
-  const popup = selected && {
-    at: selected,
-    label: `Parada ${selected.id}`,
-    content: <StopPopup number={selected.id} />,
-    onClose: clear,
-  };
 
   return (
     <BaseMap
@@ -66,7 +56,6 @@ export function BusStopsMap({
       focusPadding={focusPadding}
       userLocation={userLocation}
       controls={controls}
-      popup={showPopup ? popup : undefined}
     />
   );
 }

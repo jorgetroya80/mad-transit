@@ -4,15 +4,29 @@ import { http, HttpResponse } from 'msw';
 import { nearbyBusStopsFixture } from '@/shared/api/mocks/fixtures';
 import { server } from '@/shared/api/mocks/node';
 import { env } from '@/shared/config';
+import type { ComponentProps } from 'react';
 import type * as SharedUi from '@/shared/ui';
 import { stubMatchMedia } from '../../../../test/matchMedia';
 import { renderWithRouter } from '../../../../test/renderWithRouter';
 
-// jsdom has no WebGL: the map is a plain element here.
+type MapProps = ComponentProps<typeof SharedUi.BaseMap>;
+
+const map = vi.hoisted(() => ({ props: [] as MapProps[] }));
+
+// jsdom has no WebGL: the map is a plain element here, which keeps the props it got.
 vi.mock('@/shared/ui', async (importOriginal) => ({
   ...(await importOriginal<typeof SharedUi>()),
-  BaseMap: () => <div data-testid="base-map" />,
+  BaseMap: (props: MapProps) => {
+    map.props.push(props);
+    return <div data-testid="base-map" />;
+  },
 }));
+
+function lastMapProps(): MapProps {
+  const props = map.props.at(-1);
+  if (!props) throw new Error('The map was not rendered');
+  return props;
+}
 
 const USER = { lat: 40.4169, lng: -3.7033 };
 const PERMISSION_DENIED = 1;
@@ -43,6 +57,9 @@ function sheetHandle(name: string) {
 
 describe('bus pages', () => {
   beforeEach(() => stubGeolocation());
+  afterEach(() => {
+    map.props = [];
+  });
 
   describe('from md', () => {
     beforeEach(() => stubMatchMedia(true));
@@ -169,6 +186,14 @@ describe('bus pages', () => {
       await renderBus('/?service=bus&stop=72');
 
       expect(await screen.findByRole('list', { name: 'Líneas de la parada' })).toBeInTheDocument();
+    });
+
+    it('marks the stop of ?stop on the map without a popup', async () => {
+      await renderBus('/?service=bus&stop=72');
+
+      await screen.findByRole('list', { name: 'Líneas de la parada' });
+      await waitFor(() => expect(lastMapProps().selectedId).toBe('72'));
+      expect(lastMapProps()).not.toHaveProperty('popup');
     });
 
     it('has the stop search over the map', async () => {
