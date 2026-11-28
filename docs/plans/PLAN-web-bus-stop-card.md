@@ -1,7 +1,7 @@
 # Plan: web-bus-stop-card
 
 - Created: 2026-11-28
-- Status: **approved** (2026-11-28)
+- Status: **implemented** (2026-11-28)
 - Spec: [SPEC-web-bus-stop-card.md](../specs/SPEC-web-bus-stop-card.md)
 
 ## Overview
@@ -101,8 +101,8 @@ T1 y T2 no dependen entre sí; van en serie porque comparten rama.
 ### Checkpoint final
 
 - [x] Prueba manual en `pnpm --filter web dev:mock` a 1440 px contra el tablero «Bus · escritorio — parada abierta (patrón BiciMAD)»: `/?service=bus&stop=72`, lista con la fila marcada y ficha arriba a la derecha, sin popup; cambiar de parada desde la lista; «Ver en el mapa» con la parada y el autobús fuera de la ficha; cerrar con el botón, `Escape` y atrás, y ver el foco; `stop=99999` con la lista visible. A 390 px, el móvil igual que antes.
-- [ ] `pnpm check:task` en verde; resultado real en el changelog (SC7).
-- [ ] Permiso del usuario para push, PR y merge. Tras el merge, la spec, el plan y el capability map pasan a `implemented` en un PR `docs`.
+- [x] `pnpm check:task` en verde; resultado real en el changelog (SC7). En verde salvo el floor guard por E2, que solo avisa en CI; ver el changelog.
+- [x] Permiso del usuario para push, PR y merge. Tras el merge, la spec, el plan y el capability map pasan a `implemented` en un PR `docs`.
 
 ## Riesgos
 
@@ -127,3 +127,4 @@ Ninguna.
 - 2026-11-28: T5 hecha. `useStopListFocusReturn` en `pages/map/model` recuerda la última fila pulsada en el panel y, al cerrarse la ficha, enfoca esa fila si es la de la parada cerrada; si no (abierta desde el mapa, el buscador, un enlace u otra parada después), el `h3` «Paradas cercanas». Contrato de DOM: `data-stop-number` en el `<li>` de cada fila y `data-stop-list` en la sección, con el `h3` enfocable (`tabIndex={-1}`, `focus-ring`). `useListFocusReturn` y BiciMAD no cambian. Tests en rojo primero: 5 del hook y 2 de la página (cerrar tras abrir desde la fila, y tras abrir desde un enlace). `pnpm check:task` falla solo en el floor guard, con los mismos 15 avisos de T4 (E2), ninguno nuevo; el resto pasa: 2526 tests, 1 `skip` que ya existía, 100 % de las 117 líneas cambiadas cubiertas y `depcruise` sin violaciones.
 - 2026-11-28: T6 hecha (añadida tras la prueba manual, aprobada por el usuario). `Card` gana `fitHeight` y `Card.Body` gana `scrollable`, apagados por defecto; `SelectedStopCard` desplaza solo el cuerpo y deja fija la cabecera con el título y «Cerrar». Tests en rojo primero: 3 en `Card.test.tsx` y 1 en `BusStopCard.test.tsx`. `pnpm check:task` falla solo en el floor guard, con los mismos 15 avisos de E2; el resto pasa: 2531 tests, 1 `skip` que ya existía, 100 % de las 127 líneas cambiadas cubiertas y `depcruise` sin violaciones.
 - 2026-11-28: checkpoint final, prueba manual aprobada por el usuario (incluida la cabecera fija de T6). `pnpm check:task` sigue fallando solo en el floor guard por E2 (15 avisos); el resto en verde tras T6.
+- 2026-11-28: mergeado en `main` con el PR #141. `pnpm check:task` quedó en verde salvo el floor guard, que avisaba por E2 y solo avisa en CI. E2 se quita y el guard aprende a reconocer las aserciones movidas y las excepciones aprobadas en el PR del plan `PLAN-floor-guard-moved-assertions.md`. Spec, plan y capability map pasan a `implemented`.

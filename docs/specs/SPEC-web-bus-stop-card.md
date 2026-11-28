@@ -1,7 +1,7 @@
 # Spec: web-bus-stop-card
 
 - Created: 2026-11-28
-- Status: **approved** (2026-11-28)
+- Status: **implemented** (2026-11-28)
 - Plan: [PLAN-web-bus-stop-card.md](../plans/PLAN-web-bus-stop-card.md)
 
 Módulo `web-bus-stop-card` del [Capability Map](CAPABILITY-MAP.md). En escritorio (≥ 768 px), la parada abierta deja de sustituir a la lista del panel y pasa a una ficha flotante sobre el mapa, como la estación de BiciMAD. Aplica el tablero «Bus · escritorio — parada abierta (patrón BiciMAD)» del lienzo «Mad Transit · rediseño», que es privado. Parte de lo que dejó [web-bus](SPEC-web-bus.md) y no cambia el API ni el cliente.
@@ -143,3 +143,4 @@ export function scheduleNote({ frequency, isNight }: LineRow): string {
 - 2026-11-28: supuesto 10 comprobado contra nuestro API, no contra la EMT: `404` problem+json desde la lista en caché, sin llamar a la EMT; `502`/`503` si la lista no carga. Tests del `404` frente al `5xx`.
 - 2026-11-28: aprobada por el usuario. Plan: PLAN-web-bus-stop-card.md.
 - 2026-11-28: supuesto 3 corregido tras la prueba manual (decisión del usuario): solo se desplaza el cuerpo de la ficha; la cabecera con el título y «Cerrar» queda fija. El tablero desplaza la ficha entera. `Card` gana `fitHeight` y `Card.Body` gana `scrollable` (T6 del plan).
+- 2026-11-28: implemented tras el merge del PR #141.
