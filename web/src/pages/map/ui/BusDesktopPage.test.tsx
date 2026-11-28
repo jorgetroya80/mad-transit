@@ -58,7 +58,7 @@ describe('BusDesktopPage', () => {
 
     await screen.findByRole('region', { name: 'Puerta del Sol' });
     await waitFor(() => expect(lastMapProps().selectedId).toBe('72'));
-    expect(lastMapProps().popup).toBeUndefined();
+    expect(lastMapProps()).not.toHaveProperty('popup');
     expect(lastMapProps().focusPadding).toEqual({ bottom: 0, right: 396 });
   });
 

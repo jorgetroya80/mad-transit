@@ -53,7 +53,6 @@ export function BusDesktopPage() {
             focusPadding={CARD_COVERED_MAP}
             controls={controls}
             shownArrival={shownArrival}
-            showPopup={false}
           />
           <BusStopCard
             center={location.center}

@@ -9,7 +9,7 @@ import { server } from '@/shared/api/mocks/node';
 import { env } from '@/shared/config';
 import type { GeoPosition } from '@/shared/lib';
 import type * as SharedUi from '@/shared/ui';
-import type { MapPoint, MapPopup } from '@/shared/ui';
+import type { MapPoint } from '@/shared/ui';
 import { renderWithRouter } from '../../../../test/renderWithRouter';
 import { BusStopsMap } from './BusStopsMap';
 
@@ -20,7 +20,6 @@ type CapturedMapProps = {
   focus?: { lng: number; lat: number };
   fitPoints?: readonly MapPoint[];
   userLocation?: { lng: number; lat: number };
-  popup?: MapPopup;
 };
 
 const mapRenders = vi.hoisted(() => [] as CapturedMapProps[]);
@@ -154,58 +153,23 @@ describe('BusStopsMap', () => {
     expect(lastMapProps()).toMatchObject({ selectedId: '73' });
   });
 
-  it('opens the popup on the selected stop, labelled with its number', async () => {
-    await renderMap('/?service=bus&stop=73');
-    await waitForPoints(3);
-
-    expect(lastMapProps().popup).toMatchObject({
-      at: { lng: -3.704, lat: 40.4172 },
-      label: 'Parada 73',
-    });
-  });
-
-  it('opens no popup without a selected stop', async () => {
-    await renderMap();
-    await waitForPoints(3);
-
-    expect(lastMapProps().popup).toBeUndefined();
-  });
-
-  it('keeps the stop selected but opens no popup when the popup is hidden', async () => {
-    await renderWithRouter(
-      <BusStopsMap center={SOL} mapCenter={SOL} userLocation={USER} showPopup={false} />,
-      { initialEntries: ['/?service=bus&stop=73'] },
-    );
-    await waitForPoints(3);
-
-    expect(lastMapProps()).toMatchObject({ selectedId: '73' });
-    expect(lastMapProps().popup).toBeUndefined();
-  });
-
-  it('closes the popup by removing ?stop', async () => {
+  it('keeps the map on the stop when it closes', async () => {
     const { router } = await renderMap('/?service=bus&stop=73');
     await waitForPoints(3);
 
-    await act(async () => lastMapProps().popup?.onClose());
+    await act(async () => router.history.push('/?service=bus'));
 
-    expect(router.state.location.href).toBe('/?service=bus');
-  });
-
-  it('keeps the map on the stop when it closes', async () => {
-    await renderMap('/?service=bus&stop=73');
-    await waitForPoints(3);
-
-    await act(async () => lastMapProps().popup?.onClose());
-
-    expect(lastMapProps().popup).toBeUndefined();
+    expect(lastMapProps().selectedId).toBeUndefined();
     expect(lastMapProps().focus).toMatchObject({ lng: -3.704, lat: 40.4172 });
   });
 
   it('follows the user again when the location is asked for after closing', async () => {
     const user = userEvent.setup();
-    await renderWithRouter(<MovableMap />, { initialEntries: ['/?service=bus&stop=73'] });
+    const { router } = await renderWithRouter(<MovableMap />, {
+      initialEntries: ['/?service=bus&stop=73'],
+    });
     await waitForPoints(3);
-    await act(async () => lastMapProps().popup?.onClose());
+    await act(async () => router.history.push('/?service=bus'));
 
     await user.click(screen.getByRole('button', { name: 'Pedir ubicación' }));
     await user.click(screen.getByRole('button', { name: 'Responder ubicación' }));

@@ -1,18 +1,32 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { nearbyBusStopsFixture } from '@/shared/api/mocks/fixtures';
 import { server } from '@/shared/api/mocks/node';
 import { env } from '@/shared/config';
+import type { ComponentProps } from 'react';
 import type * as SharedUi from '@/shared/ui';
 import { stubMatchMedia } from '../../../../test/matchMedia';
 import { renderWithRouter } from '../../../../test/renderWithRouter';
 
-// jsdom has no WebGL: the map is a plain element here.
+type MapProps = ComponentProps<typeof SharedUi.BaseMap>;
+
+const map = vi.hoisted(() => ({ props: [] as MapProps[] }));
+
+// jsdom has no WebGL: the map is a plain element here, which keeps the props it got.
 vi.mock('@/shared/ui', async (importOriginal) => ({
   ...(await importOriginal<typeof SharedUi>()),
-  BaseMap: () => <div data-testid="base-map" />,
+  BaseMap: (props: MapProps) => {
+    map.props.push(props);
+    return <div data-testid="base-map" />;
+  },
 }));
+
+function lastMapProps(): MapProps {
+  const props = map.props.at(-1);
+  if (!props) throw new Error('The map was not rendered');
+  return props;
+}
 
 const USER = { lat: 40.4169, lng: -3.7033 };
 const PERMISSION_DENIED = 1;
@@ -43,6 +57,9 @@ function sheetHandle(name: string) {
 
 describe('bus pages', () => {
   beforeEach(() => stubGeolocation());
+  afterEach(() => {
+    map.props = [];
+  });
 
   describe('from md', () => {
     beforeEach(() => stubMatchMedia(true));
@@ -159,7 +176,7 @@ describe('bus pages', () => {
 
       await act(async () => router.history.push('/?service=bus&stop=72'));
 
-      expect(await screen.findByRole('button', { name: 'Ocultar lista' })).toHaveAttribute(
+      expect(await screen.findByRole('button', { name: 'Ocultar detalle' })).toHaveAttribute(
         'aria-expanded',
         'true',
       );
@@ -169,6 +186,90 @@ describe('bus pages', () => {
       await renderBus('/?service=bus&stop=72');
 
       expect(await screen.findByRole('list', { name: 'Líneas de la parada' })).toBeInTheDocument();
+    });
+
+    it('keeps the name of the open stop and «Volver a la lista» out of the part that scrolls', async () => {
+      await renderBus('/?service=bus&stop=72');
+
+      const name = await screen.findByRole('heading', { name: 'Puerta del Sol' });
+      const body = document.getElementById(
+        sheetHandle('Ocultar detalle').getAttribute('aria-controls') ?? '',
+      ) as HTMLElement;
+      expect(body).toContainElement(screen.getByRole('list', { name: 'Líneas de la parada' }));
+      expect(body).not.toContainElement(name);
+      expect(body).not.toContainElement(screen.getByRole('button', { name: 'Volver a la lista' }));
+    });
+
+    it('names the sheet and its handle after the open stop, and back after the list', async () => {
+      const user = userEvent.setup();
+      await renderBus('/?service=bus&stop=72');
+
+      expect(screen.getByRole('region', { name: 'Detalle de la parada' })).toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Volver a la lista' }));
+
+      expect(screen.getByRole('region', { name: 'Paradas' })).toBeInTheDocument();
+      expect(sheetHandle('Ocultar lista')).toBeInTheDocument();
+    });
+
+    it('names the hidden sheet after the open stop', async () => {
+      const user = userEvent.setup();
+      await renderBus('/?service=bus&stop=72');
+      await screen.findByRole('heading', { name: 'Puerta del Sol' });
+
+      await user.click(sheetHandle('Ocultar detalle'));
+
+      expect(sheetHandle('Mostrar detalle · Puerta del Sol')).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+    });
+
+    it('names the hidden sheet after the number while the stop loads', async () => {
+      const user = userEvent.setup();
+      server.use(http.get(`${env.apiBaseUrl}/v1/bus/stops/:number`, () => delay('infinite')));
+      await renderBus('/?service=bus&stop=72');
+
+      await user.click(sheetHandle('Ocultar detalle'));
+
+      expect(sheetHandle('Mostrar detalle · Parada 72')).toBeInTheDocument();
+    });
+
+    it('names the hidden sheet after a stop that is not found', async () => {
+      const user = userEvent.setup();
+      await renderBus('/?service=bus&stop=99999999');
+      await screen.findByRole('heading', { name: 'Parada no encontrada' });
+
+      await user.click(sheetHandle('Ocultar detalle'));
+
+      expect(sheetHandle('Mostrar detalle · Parada no encontrada')).toBeInTheDocument();
+    });
+
+    it('moves the focus to the stop name when it opens from its row, and back on close', async () => {
+      const user = userEvent.setup();
+      await renderBus('/?service=bus');
+
+      await user.click(await screen.findByRole('button', { name: STOP_LABEL }));
+      expect(await screen.findByRole('heading', { name: 'Puerta del Sol' })).toHaveFocus();
+      await user.click(screen.getByRole('button', { name: 'Volver a la lista' }));
+
+      expect(await screen.findByRole('button', { name: STOP_LABEL })).toHaveFocus();
+    });
+
+    it('focuses the list heading when a stop opened from a link closes', async () => {
+      const user = userEvent.setup();
+      await renderBus('/?service=bus&stop=72');
+
+      await user.click(await screen.findByRole('button', { name: 'Volver a la lista' }));
+
+      expect(await screen.findByRole('heading', { name: 'Paradas cercanas' })).toHaveFocus();
+    });
+
+    it('marks the stop of ?stop on the map without a popup', async () => {
+      await renderBus('/?service=bus&stop=72');
+
+      await screen.findByRole('list', { name: 'Líneas de la parada' });
+      await waitFor(() => expect(lastMapProps().selectedId).toBe('72'));
+      expect(lastMapProps()).not.toHaveProperty('popup');
     });
 
     it('has the stop search over the map', async () => {
