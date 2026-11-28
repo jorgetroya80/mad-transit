@@ -47,14 +47,30 @@ function Unavailable({ arrivals }: { arrivals: FreshArrivals }) {
   return <Retry arrivals={arrivals} />;
 }
 
+type HeadingLevel = 3 | 4;
+
 type ArrivalsProps = {
   number: string;
+  title?: string;
+  headingLevel?: HeadingLevel;
+  // Shows when the arrivals were updated also while they are fresh, not only once stale.
+  showUpdated?: boolean;
   shownArrival?: ArrivalRef;
   onToggleOnMap?: (arrival: ArrivalRef) => void;
 };
 
 // Mounted only with a stop that loaded: a missing stop never asks for its arrivals.
-export function Arrivals({ number, shownArrival, onToggleOnMap }: ArrivalsProps) {
+const HEADING_TAGS = { 3: 'h3', 4: 'h4' } as const satisfies Record<HeadingLevel, string>;
+
+export function Arrivals({
+  number,
+  title = 'Llegadas',
+  headingLevel = 4,
+  showUpdated = false,
+  shownArrival,
+  onToggleOnMap,
+}: ArrivalsProps) {
+  const Heading = HEADING_TAGS[headingLevel];
   const arrivals = useFreshArrivals(number);
   if (arrivals.isUnavailable) return <Unavailable arrivals={arrivals} />;
   if (arrivals.arrivals === undefined) {
@@ -67,8 +83,10 @@ export function Arrivals({ number, shownArrival, onToggleOnMap }: ArrivalsProps)
   }
   return (
     <section className="flex flex-col gap-2">
-      <h4 className="text-section text-fg">Llegadas</h4>
-      {arrivals.isStale && arrivals.updatedAt ? <UpdatedAt date={arrivals.updatedAt} /> : null}
+      <Heading className="text-section text-fg">{title}</Heading>
+      {(showUpdated || arrivals.isStale) && arrivals.updatedAt ? (
+        <UpdatedAt date={arrivals.updatedAt} />
+      ) : null}
       {arrivals.arrivals.length === 0 ? (
         <p className="text-body text-fg-muted">No hay autobuses previstos</p>
       ) : (

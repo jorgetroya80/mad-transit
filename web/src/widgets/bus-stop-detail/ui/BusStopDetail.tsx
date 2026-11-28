@@ -1,11 +1,12 @@
 import type { ArrivalRef, BusLine } from '@/entities/bus-stop';
 import { formatDistance } from '@/entities/station';
 import { useSelectedStop } from '@/features/select-stop';
-import { type GeoPosition, usePendingAction } from '@/shared/lib';
-import { Banner, EmptyState, IconButton, Spinner, StaleNotice, Tag } from '@/shared/ui';
+import type { GeoPosition } from '@/shared/lib';
+import { EmptyState, IconButton, Spinner, StaleNotice, Tag } from '@/shared/ui';
 import { type LineRow, toLineRows } from '../lib/toLineRows';
 import { type StopDetail, useStopDetail } from '../model/useStopDetail';
 import { Arrivals } from './Arrivals';
+import { StopLoadError } from './StopLoadError';
 
 type Layout = 'desktop' | 'mobile';
 
@@ -30,26 +31,6 @@ function NotFound({ onBack }: { onBack: () => void }) {
       message="Puede que el enlace sea antiguo o que la parada ya no exista."
       action={{ label: 'Volver a la lista', onClick: onBack }}
       size="sm"
-    />
-  );
-}
-
-// Busy while the retry asks; disabled until a Retry-After has passed.
-function LoadError({ detail }: { detail: StopDetail }) {
-  const { isPending, run } = usePendingAction(detail.retry);
-  return (
-    <Banner
-      tone="danger"
-      icon="cloud-alert"
-      title="No se pudo cargar la parada"
-      message="El servicio de autobuses no está respondiendo. Suele ser temporal."
-      action={{
-        label: 'Reintentar',
-        onClick: run,
-        busy: isPending,
-        disabled: detail.isRetryBlocked,
-      }}
-      announce="assertive"
     />
   );
 }
@@ -153,7 +134,7 @@ function Lines({ lines, layout }: { lines: readonly BusLine[]; layout: Layout })
 }
 
 function Pending({ detail }: { detail: StopDetail }) {
-  if (detail.isError) return <LoadError detail={detail} />;
+  if (detail.isError) return <StopLoadError detail={detail} />;
   return (
     <output aria-busy="true" className={MESSAGE_CLASSES}>
       <Spinner className="text-primary" />
