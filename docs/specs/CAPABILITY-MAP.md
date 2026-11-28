@@ -28,7 +28,7 @@ Fuente: [docs/ideas/bicimad-now.md](../ideas/bicimad-now.md). Cada módulo tiene
 | `web-offline-shell` | Service worker propio (plugin de Vite, sin dependencias) que guarda la app para abrirla sin conexión con la caché de estaciones | web-data-state | — | — |
 | `web-crash-screen` | Pantalla «Algo ha fallado» con «Recargar» en el `errorComponent` de TanStack Router, para que un error de render (un bug, no un fallo de datos) no deje la página en blanco, con un `ErrorBoundary` para lo que queda fuera del router; activa el React Compiler | web-design-tokens | [SPEC-web-crash-screen.md](SPEC-web-crash-screen.md) | implemented |
 | `web-bus-stop-card` | En escritorio, la parada abierta pasa a una ficha flotante sobre el mapa, como la estación de BiciMAD: la lista queda siempre visible, sin popup, y la tabla de líneas tiene 3 columnas | web-bus | [SPEC-web-bus-stop-card.md](SPEC-web-bus-stop-card.md) | implemented |
-| `web-bus-stop-sheet` | En móvil, la parada abierta se lee en el bottom sheet como la estación de BiciMAD: sin popup en el mapa, cabecera fija, líneas en filas con «Nocturno», `Escape` y foco de vuelta a la fila | web-bus-stop-card | [SPEC-web-bus-stop-sheet.md](SPEC-web-bus-stop-sheet.md) | approved |
+| `web-bus-stop-sheet` | En móvil, la parada abierta se lee en el bottom sheet como la estación de BiciMAD: sin popup en el mapa, cabecera fija, líneas en filas con «Nocturno», `Escape` y foco de vuelta a la fila | web-bus-stop-card | [SPEC-web-bus-stop-sheet.md](SPEC-web-bus-stop-sheet.md) | implemented |
 
 ## Orden de construcción
 
