@@ -267,3 +267,29 @@ test('flags a new exception that has expired', () => {
   assert.equal(status, 1, output);
   assert.match(output, /\[new-exception\]/);
 });
+
+// A test file deleted with the behaviour it covered: an approved exception that names it covers it.
+const deleteTest = { [TEST_FILE]: null };
+
+test('accepts a test file deleted under an approved exception that names it', () => {
+  const { status, output } = guardTree(NIGHT_TEST, {
+    ...deleteTest,
+    ...withException(exceptionRow({ rule: 'The popup and its test go away' })),
+  });
+  assert.equal(status, 0, output);
+  assert.match(output, /floor-guard: clean/);
+});
+
+const notCoveringDeletion = [
+  ['without an exception', {}],
+  ['under an exception that has expired', withException(exceptionRow({ expires: '2000-01-01' }))],
+  ['under an exception that names another file', withException(exceptionRow({ path: 'web/src/other.test.tsx' }))],
+];
+
+for (const [name, constraints] of notCoveringDeletion) {
+  test(`flags a test file deleted ${name}`, () => {
+    const { status, output } = guardTree(NIGHT_TEST, { ...deleteTest, ...constraints });
+    assert.equal(status, 1, output);
+    assert.match(output, /\[test-deleted\] web\/src\/stop\.test\.tsx: file deleted/);
+  });
+}
