@@ -94,11 +94,28 @@ for (const { file: f, text } of added) {
   if (isConstraints(f) && /^\| *(W|E)\d+ *\|/.test(text)) flag('new-exception', f, text);
 }
 
-// A test file deleted, or an assertion removed from a test file that still exists.
+// A test file deleted, or an assertion removed from a test file that still exists. A line added
+// back in the same file, the same once its indentation is trimmed, only moved: each added copy
+// makes up for one removed copy, so an assertion kept once where it was twice is still removed.
+// A bare opener such as `expect(` says nothing of what it checks, so it never counts as moved.
+const BARE_OPENER = /^\w+(\.\w+)*\($/;
+const movedBack = new Map();
+for (const { file: f, text } of added) {
+  const key = f + '\n' + text.trim();
+  movedBack.set(key, (movedBack.get(key) ?? 0) + 1);
+}
+const isMoved = (f, text) => {
+  if (BARE_OPENER.test(text.trim())) return false;
+  const key = f + '\n' + text.trim();
+  const copies = movedBack.get(key) ?? 0;
+  if (copies === 0) return false;
+  movedBack.set(key, copies - 1);
+  return true;
+};
 for (const f of deleted) if (isTest(f)) flag('test-deleted', f, 'file deleted');
 for (const { file: f, text } of removed) {
   if (isTest(f) && !deleted.includes(f) && /\b(expect|assert\w*|should\w*|verify)\b/.test(text)) {
-    flag('assertion-removed', f, text);
+    if (!isMoved(f, text)) flag('assertion-removed', f, text);
   }
 }
 
