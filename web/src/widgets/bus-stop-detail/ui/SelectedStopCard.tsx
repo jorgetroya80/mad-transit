@@ -69,16 +69,17 @@ function CardContent({ detail, ...props }: SelectedStopCardProps & { detail: Sto
   );
 }
 
-// Floats over the top right of the map, beside the list. Opening it leaves the focus where it
-// was: the user keeps browsing the list or the map.
+// Floats over the top right of the map, beside the list. Only the body scrolls, so the title and
+// «Cerrar» stay in view. Opening it leaves the focus where it was: the user keeps browsing the
+// list or the map.
 export function SelectedStopCard(props: SelectedStopCardProps) {
   const { number, center, onClose } = props;
   const detail = useStopDetail(number, center);
   const titleId = useId();
 
   return (
-    <div className="absolute top-4 right-4 max-h-[calc(100%-196px)] w-95 max-w-[calc(100%-2rem)] overflow-y-auto rounded-float">
-      <Card titleId={titleId} onEscape={onClose}>
+    <div className="absolute top-4 right-4 flex max-h-[calc(100%-196px)] w-95 max-w-[calc(100%-2rem)] flex-col">
+      <Card titleId={titleId} fitHeight onEscape={onClose}>
         <Card.Header
           titleId={titleId}
           title={detail.stop?.name ?? `Parada ${number}`}
@@ -87,7 +88,11 @@ export function SelectedStopCard(props: SelectedStopCardProps) {
             <IconButton label="Cerrar la ficha de la parada" icon="close" onClick={onClose} />
           }
         />
-        <CardContent detail={detail} {...props} />
+        <Card.Body scrollable>
+          <div className="flex flex-col gap-3.5">
+            <CardContent detail={detail} {...props} />
+          </div>
+        </Card.Body>
       </Card>
     </div>
   );

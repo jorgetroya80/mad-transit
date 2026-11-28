@@ -142,3 +142,4 @@ export function scheduleNote({ frequency, isNight }: LineRow): string {
 - 2026-11-28: la ficha va en el widget `bus-stop-detail` como `BusStopCard`, no en un widget `bus-stop-card` nuevo, para reutilizar sus piezas sin moverlas a `entities` (decisión del usuario). Ningún componente nuevo en `shared/ui`.
 - 2026-11-28: supuesto 10 comprobado contra nuestro API, no contra la EMT: `404` problem+json desde la lista en caché, sin llamar a la EMT; `502`/`503` si la lista no carga. Tests del `404` frente al `5xx`.
 - 2026-11-28: aprobada por el usuario. Plan: PLAN-web-bus-stop-card.md.
+- 2026-11-28: supuesto 3 corregido tras la prueba manual (decisión del usuario): solo se desplaza el cuerpo de la ficha; la cabecera con el título y «Cerrar» queda fija. El tablero desplaza la ficha entera. `Card` gana `fitHeight` y `Card.Body` gana `scrollable` (T6 del plan).

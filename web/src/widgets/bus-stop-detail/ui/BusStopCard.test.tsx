@@ -70,6 +70,21 @@ describe('BusStopCard', () => {
     ).toBeInTheDocument();
   });
 
+  it('keeps its header out of the scroll: only the body scrolls', async () => {
+    await renderCard();
+
+    const card = await findCard();
+    const scroller = (
+      await within(card).findByRole('heading', { name: 'Próximas llegadas' })
+    ).closest('.overflow-y-auto');
+    expect(scroller).not.toBeNull();
+    expect(scroller).not.toContainElement(
+      within(card).getByRole('button', { name: 'Cerrar la ficha de la parada' }),
+    );
+    expect(scroller).not.toContainElement(within(card).getByRole('heading', { level: 2 }));
+    expect(card.parentElement).not.toHaveClass('overflow-y-auto');
+  });
+
   it('closes with its button by removing ?stop', async () => {
     const user = userEvent.setup();
     const { router } = await renderCard();

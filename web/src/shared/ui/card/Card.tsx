@@ -11,6 +11,8 @@ type CardRootProps = {
   titleId: string;
   elevation?: Elevation;
   as?: CardTag;
+  // Caps the card at its container's height, so a scrollable Card.Body shrinks and the header stays.
+  fitHeight?: boolean;
   onEscape?: () => void;
   children: ReactNode;
 };
@@ -26,6 +28,7 @@ function CardRoot({
   titleId,
   elevation = 'float',
   as = 'section',
+  fitHeight = false,
   onEscape,
   children,
 }: CardRootProps) {
@@ -36,7 +39,7 @@ function CardRoot({
       ref={onEscape ? escapeRef : undefined}
       aria-labelledby={as === 'div' ? undefined : titleId}
       data-elevation={elevation}
-      className={`group/card flex flex-col gap-3.5 ${ELEVATION_CLASSES[elevation]}`}
+      className={`group/card flex flex-col gap-3.5 ${ELEVATION_CLASSES[elevation]} ${fitHeight ? 'min-h-0 max-h-full' : ''}`}
     >
       {children}
     </Root>
@@ -48,9 +51,28 @@ function ignoreEscape() {}
 // aria-busy is not announced, so a busy body says what it waits for.
 type Busy = { busy: boolean; busyLabel: string } | { busy?: false; busyLabel?: never };
 
-type CardBodyProps = { children: ReactNode; separated?: boolean } & Busy;
+type CardBodyProps = {
+  children: ReactNode;
+  separated?: boolean;
+  // Scrolls on its own inside a Card with fitHeight, below a header that stays put.
+  scrollable?: boolean;
+} & Busy;
 
-function CardBody({ children, separated = false, busy = false, busyLabel }: CardBodyProps) {
+function bodyClasses(separated: boolean, scrollable: boolean): string | undefined {
+  const classes = [
+    separated ? 'border-t border-line-subtle pt-2' : '',
+    scrollable ? 'min-h-0 overflow-y-auto' : '',
+  ].filter(Boolean);
+  return classes.length > 0 ? classes.join(' ') : undefined;
+}
+
+function CardBody({
+  children,
+  separated = false,
+  scrollable = false,
+  busy = false,
+  busyLabel,
+}: CardBodyProps) {
   if (busy) {
     return (
       <div aria-busy="true" className="flex h-17.5 items-center justify-center">
@@ -59,9 +81,7 @@ function CardBody({ children, separated = false, busy = false, busyLabel }: Card
       </div>
     );
   }
-  return (
-    <div className={separated ? 'border-t border-line-subtle pt-2' : undefined}>{children}</div>
-  );
+  return <div className={bodyClasses(separated, scrollable)}>{children}</div>;
 }
 
 function CardFooter({ children }: { children: ReactNode }) {
