@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/jorgetroya80/mad-transit/compare/web-v0.13.0...web-v0.14.0) (2026-11-28)
+
+
+### Features
+
+* **web:** float the open bus stop in a card on desktop ([#141](https://github.com/jorgetroya80/mad-transit/issues/141)) ([fa5dc58](https://github.com/jorgetroya80/mad-transit/commit/fa5dc589b4a9249a5caff71018812fbc08f8b51a))
+
 ## [0.13.0](https://github.com/jorgetroya80/mad-transit/compare/web-v0.12.1...web-v0.13.0) (2026-11-19)
 
 
