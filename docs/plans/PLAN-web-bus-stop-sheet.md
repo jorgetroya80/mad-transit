@@ -1,7 +1,7 @@
 # Plan: web-bus-stop-sheet
 
 - Created: 2026-11-28
-- Status: **approved** (2026-11-28)
+- Status: **implemented** (2026-11-28)
 - Spec: [SPEC-web-bus-stop-sheet.md](../specs/SPEC-web-bus-stop-sheet.md)
 
 ## Overview
@@ -104,7 +104,7 @@ T1 y T2 no dependen entre sí, y T4 y T5 tampoco. Van en serie porque comparten 
   A 1440 px, el escritorio igual que antes, sin popup (SC7).
 - [x] `pnpm check:task` en verde salvo el aviso `test-deleted` de `StopPopup.test.tsx`, con el resultado real en el changelog (SC8).
 - [x] `vitest-axe` sobre el sheet con una parada abierta (en T3).
-- [ ] Permiso del usuario para hacer push, abrir el PR y hacer el merge. Tras el merge, la spec, el plan y el capability map pasan a `implemented` en un PR `docs`.
+- [x] Permiso del usuario para hacer push, abrir el PR y hacer el merge. Tras el merge, la spec, el plan y el capability map pasan a `implemented` en un PR `docs`.
 
 ## Riesgos
 
@@ -132,3 +132,4 @@ Ninguna.
 - 2026-11-28: T5 hecha. `useStopListFocusReturn` gana el argumento opcional `sheet: { detailHeading, listFallback }`, como `useListFocusReturn`: con él, una parada abierta desde su fila mueve el foco al nombre, y al cerrar el foco va a la fila, al encabezado «Paradas cercanas» o, si la lista vuelve dentro del sheet oculto (`inert`), al asa. Sin él, el escritorio no cambia: sus 5 tests pasan sin tocarlos. `BusMobilePage` crea los `ref` y `BusMobileSheet` los pone en el asa, en el título de `StopSheetHeader` y en un `div` alrededor de la lista. Tests en rojo primero: 2 de los 4 nuevos del hook (los otros 2 ya los cumplía) y 2 de página (abrir desde la fila y cerrar; cerrar tras abrir desde un enlace). `pnpm check:task` falla solo en el floor guard por el `test-deleted` de T1; el resto pasa: 2545 tests, 1 `skip` que ya existía, 100 % de 98 líneas cambiadas cubiertas, lint y `depcruise` sin errores.
 - 2026-11-28: checkpoint final, prueba manual aprobada por el usuario. `pnpm check:task` falla solo en el floor guard por el `test-deleted` de `StopPopup.test.tsx` (aceptado); el resto en verde tras T5.
 - 2026-11-28: tras el merge de #145, rebase sobre `main` y `StopPopup.test.tsx` en la «Ruta» de E2, que ahora cubre su borrado. `node scripts/floor-guard.mjs`: clean.
+- 2026-11-28: mergeado en `main` con el PR #144, tras el #145 (el floor guard acepta un archivo de test borrado que nombra una excepción aprobada). `pnpm check:task` quedó en verde. E2 se quita de `CONSTRAINTS.md`; spec, plan y capability map pasan a `implemented`.

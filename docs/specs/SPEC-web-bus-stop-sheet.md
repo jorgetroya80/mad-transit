@@ -1,7 +1,7 @@
 # Spec: web-bus-stop-sheet
 
 - Created: 2026-11-28
-- Status: **approved** (2026-11-28)
+- Status: **implemented** (2026-11-28)
 - Plan: [PLAN-web-bus-stop-sheet.md](../plans/PLAN-web-bus-stop-sheet.md)
 
 Módulo `web-bus-stop-sheet` del [Capability Map](CAPABILITY-MAP.md). En móvil (< 768 px), la parada abierta se muestra en el bottom sheet como la estación de BiciMAD: sin popup en el mapa, con la cabecera fija y el cuerpo con scroll. Aplica el tablero «Bus · móvil — parada abierta (patrón BiciMAD)» del lienzo «Mad Transit · rediseño», que es privado. Es la parte móvil que [web-bus-stop-card](SPEC-web-bus-stop-card.md) dejó fuera. No cambia el API, el cliente, el escritorio ni BiciMAD.
@@ -165,3 +165,4 @@ Ninguna.
 - 2026-11-28: borrador a partir del tablero «Bus · móvil — parada abierta (patrón BiciMAD)», comparado con «Bus · móvil — interactivo», con el detalle de estación de BiciMAD en móvil y con el código actual. Decisión 1 heredada de web-bus-stop-card: sin estrella de favorita.
 - 2026-11-28: decisiones 2 (se borra el `popup` de `BaseMap`) y 3 (el detalle a 430 px, como BiciMAD), del usuario. Cierran las dos preguntas abiertas.
 - 2026-11-28: aprobada por el usuario. Plan: PLAN-web-bus-stop-sheet.md.
+- 2026-11-28: implemented tras el merge del PR #144.
