@@ -49,7 +49,7 @@ T1 y T2 no dependen entre sí; van en serie porque comparten rama.
   - Archivos: `widgets/bus-stops-map/ui/BusStopsMap{,.test}.tsx`, spec, plan, capability map.
   - Dependencias: ninguna.
 
-- [ ] **T2: tabla de líneas de la ficha** (S, ~40 min)
+- [x] **T2: tabla de líneas de la ficha** (S, ~40 min)
   - Descripción: `scheduleNote(row)` en `widgets/bus-stop-detail/lib/` (Code Style de la spec), con su test. `CardLines` en `ui/CardLines.tsx` traduce las `LineRow` a la `Table` de `shared/ui`: «Línea» (60 px, `Tag` con `ring` y `variant="inverse"` si es nocturna), «Hacia» (resto, `strong`) y «Horario» (116 px, con la nota), con el nombre «Líneas de la parada y horario de hoy». Encima, el encabezado «Líneas de esta parada · horario de hoy» con el nivel que reciba.
   - Aceptación:
     - `scheduleNote` da «cada 8–15 min» y «cada 20–35 min · Nocturno».
@@ -112,3 +112,4 @@ Ninguna.
 
 - 2026-11-28: plan creado y aprobado por el usuario.
 - 2026-11-28: T1 hecha. `BusStopsMap` acepta `showPopup` (por defecto `true`) y con `false` no pasa `popup` a `BaseMap`; la parada sigue seleccionada. Un test nuevo, en rojo antes del cambio (recibía el popup «Parada 73»); el popup de siempre ya lo cubría un test que no cambia. `pnpm check:task` en verde (2484 tests, 1 `skip` que ya existía); 100 % de las 2 líneas cambiadas cubiertas; `depcruise` sin violaciones.
+- 2026-11-28: T2 hecha. `scheduleNote` une «cada X» y «Nocturno» con « · » y deja fuera la frecuencia cuando no hay datos: vacía en una línea de día y «Nocturno» en una nocturna (caso que el plan no cubría). `toLineRows` exporta `NO_FREQUENCY` para no repetir «Sin datos». `CardLines` pinta el `h3` «Líneas de esta parada · horario de hoy» y la `Table` de 3 columnas; aún no la monta nadie (T3). En rojo primero porque los módulos no existían. `pnpm check:task` en verde (2499 tests, 1 `skip` que ya existía); 100 % de las 15 líneas cambiadas cubiertas.
