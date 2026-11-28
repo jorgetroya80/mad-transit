@@ -1,19 +1,17 @@
-import type { ArrivalRef, BusLine } from '@/entities/bus-stop';
+import type { ArrivalRef } from '@/entities/bus-stop';
 import { formatDistance } from '@/entities/station';
 import { useSelectedStop } from '@/features/select-stop';
-import { type GeoPosition, usePendingAction } from '@/shared/lib';
-import { Banner, EmptyState, IconButton, Spinner, StaleNotice, Tag } from '@/shared/ui';
+import type { GeoPosition } from '@/shared/lib';
+import { EmptyState, IconButton, Spinner, StaleNotice, Tag } from '@/shared/ui';
 import { type LineRow, toLineRows } from '../lib/toLineRows';
 import { type StopDetail, useStopDetail } from '../model/useStopDetail';
 import { Arrivals } from './Arrivals';
-
-type Layout = 'desktop' | 'mobile';
+import { StopLoadError } from './StopLoadError';
 
 type BusStopDetailProps = {
   number: string;
   // The nearby list's center: the distance is read from it. Undefined hides the distance.
   center: GeoPosition | undefined;
-  layout: Layout;
   shownArrival?: ArrivalRef;
   onToggleOnMap?: (arrival: ArrivalRef) => void;
 };
@@ -30,26 +28,6 @@ function NotFound({ onBack }: { onBack: () => void }) {
       message="Puede que el enlace sea antiguo o que la parada ya no exista."
       action={{ label: 'Volver a la lista', onClick: onBack }}
       size="sm"
-    />
-  );
-}
-
-// Busy while the retry asks; disabled until a Retry-After has passed.
-function LoadError({ detail }: { detail: StopDetail }) {
-  const { isPending, run } = usePendingAction(detail.retry);
-  return (
-    <Banner
-      tone="danger"
-      icon="cloud-alert"
-      title="No se pudo cargar la parada"
-      message="El servicio de autobuses no está respondiendo. Suele ser temporal."
-      action={{
-        label: 'Reintentar',
-        onClick: run,
-        busy: isPending,
-        disabled: detail.isRetryBlocked,
-      }}
-      announce="assertive"
     />
   );
 }
@@ -92,41 +70,6 @@ function LineLabel({ row }: { row: LineRow }) {
   );
 }
 
-function LineTable({ rows }: { rows: readonly LineRow[] }) {
-  return (
-    <table aria-label="Líneas de la parada" className="w-full text-left text-body">
-      <thead className={HEAD_CLASSES}>
-        <tr>
-          <th scope="col" className="pb-2 font-normal">
-            Línea
-          </th>
-          <th scope="col" className="pb-2 font-normal">
-            Hacia
-          </th>
-          <th scope="col" className="pb-2 font-normal">
-            Horario
-          </th>
-          <th scope="col" className="pb-2 font-normal">
-            Cada
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={`${row.label} ${row.towards}`} className="border-t border-line-subtle align-top">
-            <td className="py-2 pr-3">
-              <LineLabel row={row} />
-            </td>
-            <td className="py-2 pr-3">{row.towards}</td>
-            <td className="py-2 pr-3 whitespace-nowrap tabular-nums">{row.schedule}</td>
-            <td className="py-2 whitespace-nowrap tabular-nums">{row.frequency}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 function LineList({ rows }: { rows: readonly LineRow[] }) {
   return (
     <ul aria-label="Líneas de la parada" className="flex flex-col">
@@ -147,13 +90,8 @@ function LineList({ rows }: { rows: readonly LineRow[] }) {
   );
 }
 
-function Lines({ lines, layout }: { lines: readonly BusLine[]; layout: Layout }) {
-  const rows = toLineRows(lines);
-  return layout === 'desktop' ? <LineTable rows={rows} /> : <LineList rows={rows} />;
-}
-
 function Pending({ detail }: { detail: StopDetail }) {
-  if (detail.isError) return <LoadError detail={detail} />;
+  if (detail.isError) return <StopLoadError detail={detail} />;
   return (
     <output aria-busy="true" className={MESSAGE_CLASSES}>
       <Spinner className="text-primary" />
@@ -162,13 +100,7 @@ function Pending({ detail }: { detail: StopDetail }) {
   );
 }
 
-export function BusStopDetail({
-  number,
-  center,
-  layout,
-  shownArrival,
-  onToggleOnMap,
-}: BusStopDetailProps) {
+export function BusStopDetail({ number, center, shownArrival, onToggleOnMap }: BusStopDetailProps) {
   const detail = useStopDetail(number, center);
   const { clear } = useSelectedStop();
 
@@ -177,12 +109,12 @@ export function BusStopDetail({
     <div className="flex flex-col gap-4">
       <StopHeader number={number} detail={detail} onBack={clear} />
       {detail.isStale ? (
-        <StaleNotice layout={layout} updatedAt={detail.updatedAt} onRetry={detail.retry} />
+        <StaleNotice layout="mobile" updatedAt={detail.updatedAt} onRetry={detail.retry} />
       ) : null}
       {detail.stop ? (
         <>
           <Arrivals number={number} shownArrival={shownArrival} onToggleOnMap={onToggleOnMap} />
-          <Lines lines={detail.stop.lines} layout={layout} />
+          <LineList rows={toLineRows(detail.stop.lines)} />
         </>
       ) : (
         <Pending detail={detail} />

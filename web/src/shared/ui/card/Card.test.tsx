@@ -260,6 +260,16 @@ describe('Card', () => {
       expect(root).toHaveClass('bg-transparent', 'px-4', 'gap-3.5');
       expect(root).not.toHaveClass('shadow-float', 'border');
     });
+
+    it('grows with its content unless told to fit the height of its container', () => {
+      expect(renderCard().root).not.toHaveClass('max-h-full');
+    });
+
+    it('fits the height of its container with fitHeight, so a scrollable body can shrink', () => {
+      const { root } = renderCard({ fitHeight: true });
+
+      expect(root).toHaveClass('min-h-0', 'max-h-full');
+    });
   });
 
   describe('Escape', () => {
@@ -330,6 +340,26 @@ describe('Card', () => {
   });
 
   describe('Card.Body', () => {
+    it('scrolls its own content when scrollable, below a header that stays put', () => {
+      const titleId = 'card-title';
+      render(
+        <Card titleId={titleId} fitHeight>
+          <Card.Header titleId={titleId} {...STOP} cornerActions={CLOSE} />
+          <Card.Body scrollable>{ARRIVALS}</Card.Body>
+        </Card>,
+      );
+
+      const body = screen.getByText('ATOCHA').closest('ul')?.parentElement;
+      expect(body).toHaveClass('min-h-0', 'overflow-y-auto');
+      expect(body).not.toContainElement(screen.getByRole('button', { name: /^Cerrar/ }));
+    });
+
+    it('does not scroll by default', () => {
+      renderCard();
+
+      expect(screen.getByText('bicis disponibles').closest('.overflow-y-auto')).toBeNull();
+    });
+
     it('shows its content when not busy', () => {
       renderCard();
 

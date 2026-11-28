@@ -87,9 +87,13 @@ export function BusStopList({
       {list.isStale ? (
         <StaleNotice layout={layout} updatedAt={list.updatedAt} onRetry={list.retry} />
       ) : null}
-      <section aria-label="Paradas cercanas" className="flex flex-col gap-2">
+      {/* `data-stop-list` and the focusable heading (`tabIndex={-1}`, no tab stop) let the page
+          return the focus here when the stop card closes. */}
+      <section data-stop-list="" aria-label="Paradas cercanas" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-          <h3 className="text-section text-fg">Paradas cercanas</h3>
+          <h3 tabIndex={-1} className="text-section text-fg focus-ring">
+            Paradas cercanas
+          </h3>
           {layout === 'desktop' ? (
             <p className="text-meta text-fg-muted">Ordenadas por distancia</p>
           ) : null}

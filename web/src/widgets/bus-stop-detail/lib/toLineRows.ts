@@ -10,6 +10,7 @@ export type LineRow = {
 };
 
 const NIGHT_PREFIX = 'N';
+export const NO_FREQUENCY = 'Sin datos';
 
 // Direction A goes towards headerA, B towards headerB.
 function towardsOf({ direction, headerA, headerB }: BusLine): string {
@@ -21,7 +22,7 @@ function scheduleOf({ firstBus, lastBus }: BusLine): string {
 }
 
 function frequencyOf({ minFrequencyMinutes: min, maxFrequencyMinutes: max }: BusLine): string {
-  if (min === null || max === null) return 'Sin datos';
+  if (min === null || max === null) return NO_FREQUENCY;
   return min === max ? `${min} min` : `${min}–${max} min`;
 }
 

@@ -25,10 +25,9 @@ const FAILURE_TEXT = 'No se pudo cargar la parada';
 type DetailProps = Partial<ComponentProps<typeof BusStopDetail>>;
 
 function renderDetail(number = '72', props: DetailProps = {}) {
-  return renderWithRouter(
-    <BusStopDetail number={number} center={SOL} layout="desktop" {...props} />,
-    { initialEntries: [`/?service=bus&stop=${number}`] },
-  );
+  return renderWithRouter(<BusStopDetail number={number} center={SOL} {...props} />, {
+    initialEntries: [`/?service=bus&stop=${number}`],
+  });
 }
 
 function respondDetail(resolver: () => Response) {
@@ -39,10 +38,8 @@ function failDetail(status: number, headers: Record<string, string> = {}) {
   respondDetail(() => HttpResponse.json({ title: 'Failed', status }, { status, headers }));
 }
 
-function linesOf(layout: 'desktop' | 'mobile') {
-  return screen.findByRole(layout === 'desktop' ? 'table' : 'list', {
-    name: 'Líneas de la parada',
-  });
+function findLines() {
+  return screen.findByRole('list', { name: 'Líneas de la parada' });
 }
 
 describe('BusStopDetail', () => {
@@ -63,42 +60,23 @@ describe('BusStopDetail', () => {
     expect(screen.getByText('Parada 72')).toBeInTheDocument();
   });
 
-  it('lists the lines in a table with the four columns on desktop', async () => {
-    await renderDetail('72', { layout: 'desktop' });
+  it('lists one row per line', async () => {
+    await renderDetail();
 
-    const table = await linesOf('desktop');
-    const headers = within(table).getAllByRole('columnheader');
-    expect(headers.map((header) => header.textContent)).toEqual([
-      'Línea',
-      'Hacia',
-      'Horario',
-      'Cada',
-    ]);
-    const day = within(table).getByRole('row', { name: /Puerta del Sol 06:30/ });
-    expect(within(day).getByText('3')).toBeInTheDocument();
-    expect(within(day).getByRole('cell', { name: '8–12 min' })).toBeInTheDocument();
-  });
-
-  it('lists one row per line on mobile', async () => {
-    await renderDetail('72', { layout: 'mobile' });
-
-    const list = await linesOf('mobile');
+    const list = await findLines();
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
   });
 
-  it.each(['desktop', 'mobile'] as const)(
-    'shows the same line data on %s, with the night line in text',
-    async (layout) => {
-      await renderDetail('72', { layout });
+  it('shows the line data, with the night line in text', async () => {
+    await renderDetail();
 
-      const lines = await linesOf(layout);
-      expect(within(lines).getByText('Cibeles')).toBeInTheDocument();
-      expect(within(lines).getByText('23:30–05:30')).toBeInTheDocument();
-      expect(within(lines).getByText('Nocturno')).toBeInTheDocument();
-      expect(within(lines).getByText(/8–12 min/)).toBeInTheDocument();
-      expect(within(lines).getAllByText('Nocturno')).toHaveLength(1);
-    },
-  );
+    const lines = await findLines();
+    expect(within(lines).getByText('Cibeles')).toBeInTheDocument();
+    expect(within(lines).getByText('23:30–05:30')).toBeInTheDocument();
+    expect(within(lines).getByText('Nocturno')).toBeInTheDocument();
+    expect(within(lines).getByText(/8–12 min/)).toBeInTheDocument();
+    expect(within(lines).getAllByText('Nocturno')).toHaveLength(1);
+  });
 
   it('shows a 404 as not found, without retry, and goes back to the list', async () => {
     const user = userEvent.setup();
@@ -140,7 +118,7 @@ describe('BusStopDetail', () => {
     await renderDetail();
 
     expect(await screen.findByText('Llegadas no disponibles')).toBeInTheDocument();
-    expect(screen.getByRole('table', { name: 'Líneas de la parada' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Líneas de la parada' })).toBeInTheDocument();
   });
 
   it('closes the detail with its back button', async () => {
