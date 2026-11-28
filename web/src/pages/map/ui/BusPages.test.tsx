@@ -1,5 +1,9 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { nearbyBusStopsFixture } from '@/shared/api/mocks/fixtures';
+import { server } from '@/shared/api/mocks/node';
+import { env } from '@/shared/config';
 import type * as SharedUi from '@/shared/ui';
 import { stubMatchMedia } from '../../../../test/matchMedia';
 import { renderWithRouter } from '../../../../test/renderWithRouter';
@@ -84,24 +88,44 @@ describe('bus pages', () => {
       expect(router.state.location.href).toBe('/?service=bus&stop=72');
     });
 
-    it('shows the detail of ?stop in the panel, and its back button lists the stops again', async () => {
-      const user = userEvent.setup();
-      const { router } = await renderBus('/?service=bus&stop=72');
-
-      expect(await screen.findByRole('table', { name: 'Líneas de la parada' })).toBeInTheDocument();
-      expect(screen.queryByRole('region', { name: 'Paradas cercanas' })).not.toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Volver a la lista' }));
-
-      expect(await screen.findByRole('button', { name: STOP_LABEL })).toBeInTheDocument();
-      expect(router.state.location.href).toBe('/?service=bus');
-    });
-
-    it('says the stop of ?stop does not exist', async () => {
-      await renderBus('/?service=bus&stop=99999999');
+    it('keeps the nearby list beside the card of ?stop, with its row marked', async () => {
+      await renderBus('/?service=bus&stop=72');
 
       expect(
-        await screen.findByRole('heading', { name: 'Parada no encontrada' }),
+        await screen.findByRole('table', { name: 'Líneas de la parada y horario de hoy' }),
       ).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Paradas cercanas' })).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: STOP_LABEL })).toHaveAttribute(
+        'aria-current',
+        'true',
+      );
+      expect(screen.queryByRole('button', { name: 'Volver a la lista' })).not.toBeInTheDocument();
+    });
+
+    it('changes the card when another row is tapped', async () => {
+      const user = userEvent.setup();
+      const [sol] = nearbyBusStopsFixture.stops;
+      const other = { ...sol, number: '73', name: 'Sol-Sevilla', distanceMeters: 90 };
+      server.use(
+        http.get(`${env.apiBaseUrl}/v1/bus/stops`, () =>
+          HttpResponse.json({ ...nearbyBusStopsFixture, stops: [sol, other] }),
+        ),
+      );
+      const { router } = await renderBus('/?service=bus&stop=72');
+      await screen.findByRole('region', { name: 'Puerta del Sol' });
+
+      await user.click(await screen.findByRole('button', { name: /^Parada 73,/ }));
+
+      expect(router.state.location.href).toBe('/?service=bus&stop=73');
+      // Stop 73 is not in the mocked list, so its card is named by its number.
+      expect(await screen.findByRole('region', { name: 'Parada 73' })).toBeInTheDocument();
+    });
+
+    it('says in the card that the stop of ?stop does not exist, keeping the list', async () => {
+      await renderBus('/?service=bus&stop=99999999');
+
+      expect(await screen.findByText(/^No hay ninguna parada de la EMT/)).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Paradas cercanas' })).toBeInTheDocument();
     });
   });
 
