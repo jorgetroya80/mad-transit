@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/jorgetroya80/mad-transit/compare/web-v0.14.0...web-v0.15.0) (2026-11-28)
+
+
+### Features
+
+* **web:** open the bus stop in the mobile sheet, as the BiciMAD station ([#144](https://github.com/jorgetroya80/mad-transit/issues/144)) ([ddcd1e5](https://github.com/jorgetroya80/mad-transit/commit/ddcd1e56e57aecf305240b13fecaef864a15ece4))
+
 ## [0.14.0](https://github.com/jorgetroya80/mad-transit/compare/web-v0.13.0...web-v0.14.0) (2026-11-28)
 
 
