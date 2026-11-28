@@ -21,6 +21,8 @@ type BusStopsMapProps = {
   controls?: MapControlsOptions;
   // The bus to draw beside the selected stop: its position comes from the stop's arrivals.
   shownArrival?: ArrivalRef;
+  // False keeps the selected stop marked without its popup, for pages that show the stop elsewhere.
+  showPopup?: boolean;
   className?: string;
 };
 
@@ -34,6 +36,7 @@ export function BusStopsMap({
   onSelect,
   controls,
   shownArrival,
+  showPopup = true,
   className,
 }: BusStopsMapProps) {
   const { number, select, clear } = useSelectedStop();
@@ -63,7 +66,7 @@ export function BusStopsMap({
       focusPadding={focusPadding}
       userLocation={userLocation}
       controls={controls}
-      popup={popup}
+      popup={showPopup ? popup : undefined}
     />
   );
 }

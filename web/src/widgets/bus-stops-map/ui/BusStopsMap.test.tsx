@@ -171,6 +171,17 @@ describe('BusStopsMap', () => {
     expect(lastMapProps().popup).toBeUndefined();
   });
 
+  it('keeps the stop selected but opens no popup when the popup is hidden', async () => {
+    await renderWithRouter(
+      <BusStopsMap center={SOL} mapCenter={SOL} userLocation={USER} showPopup={false} />,
+      { initialEntries: ['/?service=bus&stop=73'] },
+    );
+    await waitForPoints(3);
+
+    expect(lastMapProps()).toMatchObject({ selectedId: '73' });
+    expect(lastMapProps().popup).toBeUndefined();
+  });
+
   it('closes the popup by removing ?stop', async () => {
     const { router } = await renderMap('/?service=bus&stop=73');
     await waitForPoints(3);
