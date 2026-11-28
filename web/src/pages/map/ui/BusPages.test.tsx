@@ -188,6 +188,18 @@ describe('bus pages', () => {
       expect(await screen.findByRole('list', { name: 'Líneas de la parada' })).toBeInTheDocument();
     });
 
+    it('keeps the name of the open stop and «Volver a la lista» out of the part that scrolls', async () => {
+      await renderBus('/?service=bus&stop=72');
+
+      const name = await screen.findByRole('heading', { name: 'Puerta del Sol' });
+      const body = document.getElementById(
+        sheetHandle('Ocultar lista').getAttribute('aria-controls') ?? '',
+      ) as HTMLElement;
+      expect(body).toContainElement(screen.getByRole('list', { name: 'Líneas de la parada' }));
+      expect(body).not.toContainElement(name);
+      expect(body).not.toContainElement(screen.getByRole('button', { name: 'Volver a la lista' }));
+    });
+
     it('marks the stop of ?stop on the map without a popup', async () => {
       await renderBus('/?service=bus&stop=72');
 

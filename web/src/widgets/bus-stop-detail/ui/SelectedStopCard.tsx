@@ -1,12 +1,12 @@
 import { useId } from 'react';
 import type { ArrivalRef } from '@/entities/bus-stop';
-import { formatDistance } from '@/entities/station';
 import type { GeoPosition } from '@/shared/lib';
-import { Button, Card, IconButton, Spinner, StaleNotice } from '@/shared/ui';
+import { Button, Card, IconButton, StaleNotice } from '@/shared/ui';
+import { stopMeta } from '../lib/stopMeta';
 import { type StopDetail, useStopDetail } from '../model/useStopDetail';
 import { Arrivals } from './Arrivals';
 import { CardLines } from './CardLines';
-import { StopLoadError } from './StopLoadError';
+import { StopPending } from './StopPending';
 
 export type SelectedStopCardProps = {
   number: string;
@@ -16,11 +16,6 @@ export type SelectedStopCardProps = {
   shownArrival?: ArrivalRef;
   onToggleOnMap?: (arrival: ArrivalRef) => void;
 };
-
-function metaOf(number: string, { distanceMeters }: StopDetail): string {
-  const distance = distanceMeters === undefined ? [] : [formatDistance(distanceMeters)];
-  return [`Parada ${number}`, ...distance].join(' · ');
-}
 
 // Compact, like the station card: a line of text rather than the mobile detail's EmptyState.
 function NotFound({ number, onClose }: Pick<SelectedStopCardProps, 'number' | 'onClose'>) {
@@ -34,20 +29,10 @@ function NotFound({ number, onClose }: Pick<SelectedStopCardProps, 'number' | 'o
   );
 }
 
-function Pending({ detail }: { detail: StopDetail }) {
-  if (detail.isError) return <StopLoadError detail={detail} />;
-  return (
-    <output aria-busy="true" className="flex items-center gap-2 text-body text-fg-muted">
-      <Spinner className="text-primary" />
-      Cargando parada…
-    </output>
-  );
-}
-
 function CardContent({ detail, ...props }: SelectedStopCardProps & { detail: StopDetail }) {
   const { number, onClose, shownArrival, onToggleOnMap } = props;
   if (detail.isNotFound) return <NotFound number={number} onClose={onClose} />;
-  if (!detail.stop) return <Pending detail={detail} />;
+  if (!detail.stop) return <StopPending detail={detail} />;
   return (
     <>
       {detail.stop.address ? (
@@ -83,7 +68,7 @@ export function SelectedStopCard(props: SelectedStopCardProps) {
         <Card.Header
           titleId={titleId}
           title={detail.stop?.name ?? `Parada ${number}`}
-          meta={metaOf(number, detail)}
+          meta={stopMeta(number, detail)}
           cornerActions={
             <IconButton label="Cerrar la ficha de la parada" icon="close" onClick={onClose} />
           }

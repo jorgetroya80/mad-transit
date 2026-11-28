@@ -1,13 +1,12 @@
 import { ServiceToggle } from '@/features/select-service';
 import { useSelectedStop } from '@/features/select-stop';
 import { type GeoPosition, useMapLocation, useUserFocus } from '@/shared/lib';
-import { BottomSheet } from '@/shared/ui';
 import { BusStopsMap } from '@/widgets/bus-stops-map';
 import { TransitSearch } from '@/widgets/transit-search';
 import { useMapFocusPadding } from '../model/useMapFocusPadding';
 import { useShownArrival } from '../model/useShownArrival';
 import { useSheetSnap } from '../model/useSheetSnap';
-import { BusPanel } from './BusPanel';
+import { BusMobileSheet } from './BusMobileSheet';
 import { RecenterButton } from './RecenterButton';
 
 // Full-screen map with the service choice floating on top, and the list in the bottom sheet.
@@ -32,21 +31,13 @@ export function BusMobilePage() {
           className="col-start-1 row-start-1 row-end-2"
         />
       )}
-      <BottomSheet
-        label="Paradas"
-        snap={sheet.snap}
-        onSnapChange={sheet.setSnap}
-        hideLabel="Ocultar lista"
-        collapsedLabel="Mostrar paradas cercanas"
-      >
-        <BusPanel
-          number={number}
-          location={location}
-          layout="mobile"
-          shownArrival={shownArrival}
-          onToggleOnMap={toggleOnMap}
-        />
-      </BottomSheet>
+      <BusMobileSheet
+        sheet={sheet}
+        location={location}
+        selectedStop={number}
+        shownArrival={shownArrival}
+        onToggleOnMap={toggleOnMap}
+      />
       <BusStopsMap
         className="col-start-1 row-start-1 h-full w-full"
         label="Mapa de paradas"

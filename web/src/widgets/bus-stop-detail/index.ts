@@ -1,2 +1,2 @@
 export { BusStopCard } from './ui/BusStopCard';
-export { BusStopDetail } from './ui/BusStopDetail';
+export { StopSheetBody, StopSheetHeader } from './ui/StopSheet';
