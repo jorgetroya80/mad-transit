@@ -121,6 +121,25 @@ describe('bus pages', () => {
       expect(await screen.findByRole('region', { name: 'Parada 73' })).toBeInTheDocument();
     });
 
+    it('returns the focus to the row of the stop when its card closes', async () => {
+      const user = userEvent.setup();
+      await renderBus('/?service=bus');
+      await user.click(await screen.findByRole('button', { name: STOP_LABEL }));
+
+      await user.click(await screen.findByRole('button', { name: 'Cerrar la ficha de la parada' }));
+
+      expect(screen.getByRole('button', { name: STOP_LABEL })).toHaveFocus();
+    });
+
+    it('focuses the list heading when a card opened from a link closes', async () => {
+      const user = userEvent.setup();
+      await renderBus('/?service=bus&stop=72');
+
+      await user.click(await screen.findByRole('button', { name: 'Cerrar la ficha de la parada' }));
+
+      expect(screen.getByRole('heading', { name: 'Paradas cercanas' })).toHaveFocus();
+    });
+
     it('says in the card that the stop of ?stop does not exist, keeping the list', async () => {
       await renderBus('/?service=bus&stop=99999999');
 

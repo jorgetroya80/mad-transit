@@ -28,7 +28,7 @@ export function BusStopRows({ stops, selectedNumber, onSelect }: BusStopRowsProp
   return (
     <ul className="flex flex-col gap-0.5">
       {stops.map((stop) => (
-        <li key={stop.number}>
+        <li key={stop.number} data-stop-number={stop.number}>
           <ListItem
             title={stop.name}
             leadingText={stop.number}

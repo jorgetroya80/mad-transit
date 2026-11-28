@@ -7,6 +7,7 @@ import { BusStopCard } from '@/widgets/bus-stop-detail';
 import { BusStopsMap } from '@/widgets/bus-stops-map';
 import { TransitSearch } from '@/widgets/transit-search';
 import { useShownArrival } from '../model/useShownArrival';
+import { useStopListFocusReturn } from '../model/useStopListFocusReturn';
 import { BusPanel } from './BusPanel';
 
 // The stop card (380 px wide, 16 px from each side) covers the right of the map; the side panel
@@ -20,6 +21,8 @@ export function BusDesktopPage() {
   const location = useMapLocation();
   const { number } = useSelectedStop();
   const { shownArrival, toggleOnMap } = useShownArrival(number);
+  // The card unmounts on close, so the focus goes back to the row it was opened from.
+  const panelRef = useStopListFocusReturn(number);
   const { focusSelected, focusSelection, locate } = useUserFocus(number, location.locate);
   // The browser would not ask a denied permission again, so the map only keeps its zoom.
   const controls = {
@@ -31,7 +34,7 @@ export function BusDesktopPage() {
     <div className="flex h-dvh flex-col overflow-hidden">
       <BusAppHeader center={location.center} />
       <main className="flex min-h-0 flex-1">
-        <SidePanel label="Paradas" className="p-4">
+        <SidePanel ref={panelRef} label="Paradas" className="p-4">
           <div className="flex min-h-full flex-col gap-4">
             <ServiceToggle />
             <TransitSearch center={location.center} />
