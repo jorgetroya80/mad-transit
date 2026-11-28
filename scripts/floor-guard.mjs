@@ -5,6 +5,7 @@
 // Usage: node scripts/floor-guard.mjs [--base <ref>]   (default base: origin/main)
 // Exit codes: 0 clean, 1 at least one violation, 2 the guard could not run.
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const base = (() => {
   const i = process.argv.indexOf('--base');
@@ -70,8 +71,9 @@ for (const line of diff.split('\n')) {
   else if (line.startsWith('-')) removed.push({ file, text: line.slice(1) });
 }
 
-const findings = [];
-const flag = (rule, f, text) => findings.push({ rule, file: f, text: text.trim().slice(0, 120) });
+const raw = [];
+const flag = (rule, f, text) =>
+  raw.push({ rule, file: f, full: text.trim(), text: text.trim().slice(0, 120) });
 // This script names every pattern it looks for, so it would flag itself.
 const SELF = 'scripts/floor-guard.mjs';
 const isCode = (f) => f !== SELF && /\.(ts|tsx|js|mjs|cjs|kt|kts|java)$/.test(f);
@@ -235,6 +237,32 @@ for (const r of removedRules) {
   }
   if (verdict) flag(verdict, r.file, r.text + '  ->  ' + a.text);
 }
+
+// Approved exceptions: an E row of CONSTRAINTS.md with its six cells filled and a «Caduca» date
+// (YYYY-MM-DD) not yet past. The row itself may be added, and it covers an assertion removed from
+// a file its «Ruta» names when its «Regla» quotes the assertion. An expired row covers nothing.
+const today = new Date().toISOString().slice(0, 10);
+const approved = (() => {
+  let text = '';
+  try {
+    text = readFileSync('CONSTRAINTS.md', 'utf8');
+  } catch {
+    return [];
+  }
+  return text
+    .split('\n')
+    .filter((line) => /^\| *E\d+ *\|/.test(line.trim()))
+    .map((line) => ({ row: line.trim(), cells: line.split('|').slice(1, -1).map((c) => c.trim()) }))
+    .filter(({ cells }) => cells.length === 6 && cells.every(Boolean))
+    .filter(({ cells }) => /^\d{4}-\d{2}-\d{2}$/.test(cells[5]) && cells[5] >= today);
+})();
+const isAccepted = (f) =>
+  approved.some(({ row, cells: [, rule, path] }) => {
+    if (f.rule === 'new-exception') return row === f.full;
+    if (f.rule === 'assertion-removed') return path.includes(f.file) && rule.includes(f.full);
+    return false;
+  });
+const findings = raw.filter((f) => !isAccepted(f));
 
 for (const n of notes) {
   console.log(`floor-guard: note [${n.rule}] ${n.file}: ${n.text}`);

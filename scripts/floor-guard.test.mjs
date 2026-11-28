@@ -220,3 +220,50 @@ test('flags a removed multi-line assertion though another one is added', () => {
   assert.equal(status, 1, output);
   assert.match(output, /\[assertion-removed\] web\/src\/stop\.test\.tsx: expect\(/);
 });
+
+// An approved exception: an E row with its six cells filled and an expiry date not yet past. It
+// may be added, and it covers an assertion removed from a file its path names, if it quotes it.
+const ROW = (cells) => `| ${cells.join(' | ')} |\n`;
+const exceptionRow = ({ rule = NIGHT, path = TEST_FILE, expires = '2999-12-31', owner = 'Jorge' } = {}) =>
+  ROW(['E9', rule, path, 'The spec removes this behaviour', owner, expires]);
+const withException = (row) => ({ 'CONSTRAINTS.md': BASE + row });
+const removeNight = { [TEST_FILE]: `${CIBELES}\n` };
+const NIGHT_TEST = { [TEST_FILE]: `${CIBELES}\n${NIGHT}\n` };
+
+test('accepts a new approved exception that has not expired', () => {
+  const { status, output } = guardTree({}, withException(exceptionRow()));
+  assert.equal(status, 0, output);
+});
+
+test('accepts an assertion removed under an approved exception that quotes it', () => {
+  const { status, output } = guardTree(NIGHT_TEST, {
+    ...removeNight,
+    ...withException(exceptionRow()),
+  });
+  assert.equal(status, 0, output);
+  assert.match(output, /floor-guard: clean/);
+});
+
+const notApproved = [
+  ['has expired', { expires: '2000-01-01' }],
+  ['has an empty cell', { owner: '' }],
+  ['names another file', { path: 'web/src/other.test.tsx' }],
+  ['does not quote the assertion', { rule: 'Some lines of the stop test' }],
+];
+
+for (const [name, cells] of notApproved) {
+  test(`flags an assertion removed under an exception that ${name}`, () => {
+    const { status, output } = guardTree(NIGHT_TEST, {
+      ...removeNight,
+      ...withException(exceptionRow(cells)),
+    });
+    assert.equal(status, 1, output);
+    assert.match(output, /\[assertion-removed\]/);
+  });
+}
+
+test('flags a new exception that has expired', () => {
+  const { status, output } = guardTree({}, withException(exceptionRow({ expires: '2000-01-01' })));
+  assert.equal(status, 1, output);
+  assert.match(output, /\[new-exception\]/);
+});

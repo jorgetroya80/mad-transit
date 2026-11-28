@@ -18,7 +18,7 @@ El floor guard (`scripts/floor-guard.mjs`) da falsos positivos cuando una featur
 ## Task List
 
 - [x] **T1: aserciones movidas** (S). Casos: el `it.each` de #141 que pasa a un solo test queda limpio; una aserción quitada junto a otra movida, una movida a otro archivo, una que queda una vez donde estaba dos y un `expect(` suelto siguen avisando. Sobre el diff de #141 (`--base c1b3587`) los avisos bajan de 15 a 10.
-- [ ] **T2: excepciones aprobadas y sin caducar** (S). Casos: fila nueva válida limpia; aserción citada en una fila válida limpia; fila caducada, con una celda vacía, con otra ruta o sin citar el texto, avisa.
+- [x] **T2: excepciones aprobadas y sin caducar** (S). Casos: fila nueva válida limpia; aserción citada en una fila válida limpia; fila caducada, con una celda vacía, con otra ruta o sin citar el texto, avisa.
 - [ ] **T3: quitar E2 y cerrar web-bus-stop-card** (XS). E2 sale de `CONSTRAINTS.md`; la spec, el plan y el capability map pasan a `implemented`.
 - [ ] **T4: docs del Floor** (XS). El apartado Floor de `CONSTRAINTS.md` explica las dos reglas nuevas.
 
@@ -31,3 +31,4 @@ El floor guard (`scripts/floor-guard.mjs`) da falsos positivos cuando una featur
 
 - 2026-11-28: plan aprobado por el usuario.
 - 2026-11-28: T1 hecha. Cinco casos nuevos con un arnés que crea archivos de test (`guardTree`). El caso del `expect(` suelto se rehízo: en el primero la línea no cambiaba y git no la mostraba en el diff. Se comprobó que falla sin la regla del inicio suelto. `node --test scripts/floor-guard.test.mjs`: 18 en verde.
+- 2026-11-28: T2 hecha. Siete casos nuevos, dos en rojo antes del cambio (fila nueva válida y aserción citada); los cinco que deben avisar ya avisaban y quedan como guarda. Las filas se leen del `CONSTRAINTS.md` de la rama; la fecha de hoy es la UTC. Una aserción con `|` no se puede citar en una celda de la tabla: queda anotado en T4. `node --test scripts/floor-guard.test.mjs`: 25 en verde.
