@@ -13,8 +13,9 @@ Lo comprueba `node scripts/floor-guard.mjs` contra el merge base con `origin/mai
 
 - Sin supresiones nuevas: `@ts-ignore`, `@ts-expect-error`, `oxlint-disable`, `eslint-disable`, `@Suppress(`, `ktlint-disable`, `istanbul ignore`, `v8 ignore`, `nosemgrep`, `gitleaks:allow`.
 - Sin trabajo a medias: `TODO`, `FIXME`, `TODO()`, `NotImplementedError`, `catch` vacíos.
-- Sin tests saltados, enfocados, borrados ni con aserciones quitadas: `.skip`, `.only`, `.todo`, `@Disabled`. Una aserción que se reescribe cuenta como quitada y avisa; si el cambio la refuerza, se explica en el commit.
+- Sin tests saltados, enfocados, borrados ni con aserciones quitadas: `.skip`, `.only`, `.todo`, `@Disabled`. Una aserción que se reescribe cuenta como quitada y avisa; si el cambio la refuerza, se explica en el commit. Una aserción que solo se mueve (la misma línea, sin la indentación, quitada y añadida en el mismo archivo) no avisa; un inicio suelto como `expect(` sí, porque no dice qué comprueba.
 - Sin secretos en el código ni en el historial.
+- Excepciones aprobadas: una fila E de la tabla Exceptions, con las seis celdas rellenas y una fecha de «Caduca» (AAAA-MM-DD) que no ha pasado, hace que el guard acepte la propia fila y las aserciones quitadas que cita literalmente en «Regla» de un archivo que nombra en «Ruta». Una fila caducada no cubre nada. Una aserción con `|` no se puede citar en una celda. La fila la aprueba el usuario y se quita cuando el cambio está en `main`. Una fila W, o una E incompleta o caducada, sigue avisando como excepción nueva.
 - Este archivo no se relaja para que un cambio pase. Si se baja un umbral, se quita una regla o se añade una excepción, el guard avisa.
 
 ## Enforced with numbers
