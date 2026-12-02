@@ -1,7 +1,7 @@
 # Spec: web-bus-attribution
 
 - Created: 2026-12-02
-- Status: **approved** (2026-12-02)
+- Status: **implemented** (2026-12-02)
 - Plan: [PLAN-web-bus-attribution.md](../plans/PLAN-web-bus-attribution.md)
 
 Módulo `web-bus-attribution` del [Capability Map](CAPABILITY-MAP.md). Añade a Bus la atribución de datos «Powered by EMT de Madrid», que hoy solo sale en BiciMAD. Reutiliza `DataAttribution` de `shared/ui` sin cambios y la pone en los mismos sitios que BiciMAD: al pie de la lista de paradas, en escritorio y en móvil, y al pie de la parada abierta en el sheet de móvil. No cambia el API, el cliente ni BiciMAD.
@@ -135,3 +135,4 @@ Ninguna.
 
 - 2026-12-02: borrador. Bus no mostraba la atribución de la EMT en ninguna pantalla. El usuario elige reutilizar `DataAttribution` como en BiciMAD, en lugar del ⓘ flotante del lienzo (decisión 1).
 - 2026-12-02: aprobada por el usuario.
+- 2026-12-02: implemented tras el merge del PR #151.

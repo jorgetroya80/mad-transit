@@ -30,7 +30,7 @@ Fuente: [docs/ideas/bicimad-now.md](../ideas/bicimad-now.md). Cada módulo tiene
 | `web-bus-stop-card` | En escritorio, la parada abierta pasa a una ficha flotante sobre el mapa, como la estación de BiciMAD: la lista queda siempre visible, sin popup, y la tabla de líneas tiene 3 columnas | web-bus | [SPEC-web-bus-stop-card.md](SPEC-web-bus-stop-card.md) | implemented |
 | `web-bus-stop-sheet` | En móvil, la parada abierta se lee en el bottom sheet como la estación de BiciMAD: sin popup en el mapa, cabecera fija, líneas en filas con «Nocturno», `Escape` y foco de vuelta a la fila | web-bus-stop-card | [SPEC-web-bus-stop-sheet.md](SPEC-web-bus-stop-sheet.md) | implemented |
 | `web-bus-favorites` | Favoritos de paradas: estrella en la ficha y en el sheet de la parada, y sección plegable «Favoritas» arriba de la lista de paradas, con su propia clave de `localStorage` | web-bus-stop-sheet | [SPEC-web-bus-favorites.md](SPEC-web-bus-favorites.md) | implemented |
-| `web-bus-attribution` | Atribución «Powered by EMT de Madrid» en Bus, con `DataAttribution` como en BiciMAD: al pie de la lista de paradas y de la parada abierta en el sheet de móvil | web-bus-favorites | [SPEC-web-bus-attribution.md](SPEC-web-bus-attribution.md) | approved |
+| `web-bus-attribution` | Atribución «Powered by EMT de Madrid» en Bus, con `DataAttribution` como en BiciMAD: al pie de la lista de paradas y de la parada abierta en el sheet de móvil | web-bus-favorites | [SPEC-web-bus-attribution.md](SPEC-web-bus-attribution.md) | implemented |
 
 ## Orden de construcción
 
