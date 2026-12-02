@@ -1,6 +1,5 @@
 import type { Need } from '@/entities/station';
-import { FAVORITES_OPEN_STORAGE_KEY } from '@/shared/config';
-import { useLocalStorage } from '@/shared/lib';
+import { useFavoritesOpen } from '@/features/toggle-favorite';
 import { Disclosure } from '@/shared/ui';
 import { needCaption } from '../lib/needCaption';
 import { useFavoriteStations } from '../model/useFavoriteStations';
@@ -16,10 +15,6 @@ type FavoriteStationsProps = {
   level?: 2 | 3;
 };
 
-function parseOpen(raw: unknown): boolean | undefined {
-  return typeof raw === 'boolean' ? raw : undefined;
-}
-
 export function FavoriteStations({
   need,
   selectedNumber,
@@ -28,8 +23,7 @@ export function FavoriteStations({
   level = 2,
 }: FavoriteStationsProps) {
   const { stations, status } = useFavoriteStations();
-  // Kept here, not in the disclosure, so the fold survives a reload.
-  const [isOpen, setOpen] = useLocalStorage(FAVORITES_OPEN_STORAGE_KEY, parseOpen, true);
+  const [isOpen, setOpen] = useFavoritesOpen('bicimad');
 
   if (stations.length === 0) return null;
   const rows = (

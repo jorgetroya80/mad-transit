@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { ArrivalRef } from '@/entities/bus-stop';
+import { FavoriteButton } from '@/features/toggle-favorite';
 import type { GeoPosition } from '@/shared/lib';
 import { Button, Card, IconButton, StaleNotice } from '@/shared/ui';
 import { stopMeta } from '../lib/stopMeta';
@@ -69,6 +70,7 @@ export function SelectedStopCard(props: SelectedStopCardProps) {
           titleId={titleId}
           title={detail.stop?.name ?? `Parada ${number}`}
           meta={stopMeta(number, detail)}
+          titleAction={detail.stop ? <FavoriteButton service="bus" number={number} /> : null}
           cornerActions={
             <IconButton label="Cerrar la ficha de la parada" icon="close" onClick={onClose} />
           }

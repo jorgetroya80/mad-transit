@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
-import { FAVORITES_STORAGE_KEY } from '@/shared/config';
 import { useLocalStorage } from '@/shared/lib';
 import { parseFavorites } from './parseFavorites';
+import { FAVORITES_KEYS, type FavoriteService } from './storageKeys';
 
 const NO_FAVORITES: readonly string[] = [];
 
@@ -11,9 +11,9 @@ export type Favorites = {
   toggle: (number: string) => void;
 };
 
-export function useFavorites(): Favorites {
+export function useFavorites(service: FavoriteService): Favorites {
   const [favorites, setFavorites] = useLocalStorage(
-    FAVORITES_STORAGE_KEY,
+    FAVORITES_KEYS[service],
     parseFavorites,
     NO_FAVORITES,
   );

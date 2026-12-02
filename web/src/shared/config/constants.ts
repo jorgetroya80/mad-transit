@@ -44,6 +44,11 @@ export const FAVORITES_STORAGE_KEY = 'bicimad-now:favorites';
 
 export const FAVORITES_OPEN_STORAGE_KEY = 'bicimad-now:favorites-open';
 
+// Stop and station numbers overlap ("72" is both), so bus stop favorites keep their own keys.
+export const BUS_FAVORITES_STORAGE_KEY = 'mad-transit:bus-favorites';
+
+export const BUS_FAVORITES_OPEN_STORAGE_KEY = 'mad-transit:bus-favorites-open';
+
 // The last stations lists, shown while the network answers or when it cannot.
 export const STATIONS_STORAGE_KEY = 'bicimad-now:stations';
 

@@ -1,9 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { busArrivalsFixture, busStopsFixture } from '@/shared/api/mocks/fixtures';
 import { server } from '@/shared/api/mocks/node';
-import { env } from '@/shared/config';
+import { BUS_FAVORITES_STORAGE_KEY, env } from '@/shared/config';
 import type { GeoPosition } from '@/shared/lib';
 import { expectNoAxeViolations } from '../../../../test/axe';
 import { renderWithRouter } from '../../../../test/renderWithRouter';
@@ -153,5 +153,50 @@ describe('BusStopCard', () => {
     await within(await findCard()).findByRole('heading', { name: 'Próximas llegadas' });
 
     await expect(expectNoAxeViolations(container)).resolves.toBeUndefined();
+  });
+
+  describe('favorite star', () => {
+    afterEach(() => localStorage.clear());
+
+    it('marks the stop as a favorite bus stop', async () => {
+      const user = userEvent.setup();
+      await renderCard();
+
+      const star = within(await findCard()).getByRole('button', { name: 'Favorita' });
+      expect(star).toHaveAttribute('aria-pressed', 'false');
+      await user.click(star);
+
+      expect(star).toHaveAttribute('aria-pressed', 'true');
+      expect(localStorage.getItem(BUS_FAVORITES_STORAGE_KEY)).toBe('["72"]');
+    });
+
+    it('has no star while the stop loads', async () => {
+      server.use(http.get(`${BUS_STOPS_URL}/:number`, () => delay('infinite')));
+      await renderCard();
+
+      const card = await findCard('Parada 72');
+      expect(within(card).queryByRole('button', { name: 'Favorita' })).not.toBeInTheDocument();
+    });
+
+    it('has no star for a stop that is not found', async () => {
+      await renderCard(`?service=bus&stop=${MISSING_STOP}`);
+
+      const card = await findCard(`Parada ${MISSING_STOP}`);
+      await within(card).findByText(/No hay ninguna parada/);
+      expect(within(card).queryByRole('button', { name: 'Favorita' })).not.toBeInTheDocument();
+    });
+
+    it('has no star after a load error', async () => {
+      server.use(
+        http.get(`${BUS_STOPS_URL}/:number`, () =>
+          HttpResponse.json({ title: 'Bad Gateway', status: BAD_GATEWAY }, { status: BAD_GATEWAY }),
+        ),
+      );
+      await renderCard();
+
+      const card = await findCard('Parada 72');
+      await within(card).findByText('No se pudo cargar la parada');
+      expect(within(card).queryByRole('button', { name: 'Favorita' })).not.toBeInTheDocument();
+    });
   });
 });

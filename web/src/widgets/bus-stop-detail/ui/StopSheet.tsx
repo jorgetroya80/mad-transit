@@ -2,6 +2,7 @@ import type { Ref } from 'react';
 import { useId } from 'react';
 import type { ArrivalRef } from '@/entities/bus-stop';
 import { useSelectedStop } from '@/features/select-stop';
+import { FavoriteButton } from '@/features/toggle-favorite';
 import { type GeoPosition, useCloseOnEscape } from '@/shared/lib';
 import { Card, EmptyState, IconButton, StaleNotice } from '@/shared/ui';
 import { stopMeta } from '../lib/stopMeta';
@@ -35,6 +36,7 @@ export function StopSheetHeader({ number, center, headingRef }: StopSheetHeaderP
           title={detail.stop?.name ?? `Parada ${number}`}
           meta={stopMeta(number, detail)}
           titleRef={headingRef}
+          titleAction={detail.stop ? <FavoriteButton service="bus" number={number} /> : null}
           leadingAction={
             <IconButton
               label="Volver a la lista"

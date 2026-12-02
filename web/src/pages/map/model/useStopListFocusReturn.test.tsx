@@ -165,3 +165,50 @@ describe('useStopListFocusReturn in the sheet', () => {
     expect(screen.getByRole('button', { name: 'Ocultar' })).toHaveFocus();
   });
 });
+
+// The same stop in two sections: favorites first, then the nearby ones.
+function TwoSectionPage({ openStop }: { openStop?: string }) {
+  const panelRef = useStopListFocusReturn(openStop);
+  return (
+    <>
+      <div ref={panelRef}>
+        {['favorites', 'nearby'].map((section) => (
+          <section key={section} data-stop-list={section}>
+            <h3 tabIndex={-1}>{section === 'favorites' ? 'Favoritas' : 'Paradas cercanas'}</h3>
+            <ul>
+              <li data-stop-number="72">
+                <button type="button">{`Parada 72 en ${section}`}</button>
+              </li>
+            </ul>
+          </section>
+        ))}
+      </div>
+      <button type="button">Cerrar la ficha de la parada</button>
+    </>
+  );
+}
+
+describe('useStopListFocusReturn with the stop in two sections', () => {
+  it.each(['favorites', 'nearby'])(
+    'returns the focus to the row in %s the stop was opened from',
+    async (section) => {
+      const { rerender } = render(<TwoSectionPage />);
+      await userEvent.click(screen.getByRole('button', { name: `Parada 72 en ${section}` }));
+      rerender(<TwoSectionPage openStop="72" />);
+      focusCard();
+
+      rerender(<TwoSectionPage />);
+
+      expect(screen.getByRole('button', { name: `Parada 72 en ${section}` })).toHaveFocus();
+    },
+  );
+
+  it('focuses the first list heading, «Favoritas», when the stop was not opened from the list', () => {
+    const { rerender } = render(<TwoSectionPage openStop="72" />);
+    focusCard();
+
+    rerender(<TwoSectionPage />);
+
+    expect(screen.getByRole('heading', { name: 'Favoritas' })).toHaveFocus();
+  });
+});

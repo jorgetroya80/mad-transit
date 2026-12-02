@@ -28,7 +28,11 @@ export function SelectedStationCard({ number, center, onClose }: SelectedStation
           title={heading.title}
           meta={meta}
           cornerActions={<IconButton label="Cerrar" icon="close" onClick={onClose} />}
-          titleAction={heading.station ? <FavoriteButton number={heading.station.number} /> : null}
+          titleAction={
+            heading.station ? (
+              <FavoriteButton service="bicimad" number={heading.station.number} />
+            ) : null
+          }
         />
         <CardBody number={number} detail={detail} onClose={onClose} />
         <CardFooter detail={detail} />

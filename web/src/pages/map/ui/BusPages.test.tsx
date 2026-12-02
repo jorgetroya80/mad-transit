@@ -1,9 +1,9 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { nearbyBusStopsFixture } from '@/shared/api/mocks/fixtures';
 import { server } from '@/shared/api/mocks/node';
-import { env } from '@/shared/config';
+import { BUS_FAVORITES_STORAGE_KEY, env } from '@/shared/config';
 import type { ComponentProps } from 'react';
 import type * as SharedUi from '@/shared/ui';
 import { stubMatchMedia } from '../../../../test/matchMedia';
@@ -59,6 +59,7 @@ describe('bus pages', () => {
   beforeEach(() => stubGeolocation());
   afterEach(() => {
     map.props = [];
+    localStorage.clear();
   });
 
   describe('from md', () => {
@@ -253,6 +254,19 @@ describe('bus pages', () => {
       await user.click(screen.getByRole('button', { name: 'Volver a la lista' }));
 
       expect(await screen.findByRole('button', { name: STOP_LABEL })).toHaveFocus();
+    });
+
+    it('returns the focus to the favorite row the stop was opened from', async () => {
+      const user = userEvent.setup();
+      localStorage.setItem(BUS_FAVORITES_STORAGE_KEY, JSON.stringify(['72']));
+      await renderBus('/?service=bus');
+      const favorites = await screen.findByRole('region', { name: 'Favoritas · 1' });
+
+      await user.click(await within(favorites).findByRole('button', { name: STOP_LABEL }));
+      await user.click(await screen.findByRole('button', { name: 'Volver a la lista' }));
+
+      const favoritesAgain = await screen.findByRole('region', { name: 'Favoritas · 1' });
+      expect(within(favoritesAgain).getByRole('button', { name: STOP_LABEL })).toHaveFocus();
     });
 
     it('focuses the list heading when a stop opened from a link closes', async () => {
