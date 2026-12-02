@@ -1,13 +1,13 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import {
   busArrivalsFixture,
   busStopDetailFixture,
   busStopsFixture,
 } from '@/shared/api/mocks/fixtures';
 import { server } from '@/shared/api/mocks/node';
-import { env } from '@/shared/config';
+import { BUS_FAVORITES_STORAGE_KEY, env } from '@/shared/config';
 import type { GeoPosition } from '@/shared/lib';
 import { renderWithRouter } from '../../../../test/renderWithRouter';
 import { expectNoAxeViolations } from '../../../../test/axe';
@@ -228,5 +228,44 @@ describe('StopSheetHeader and StopSheetBody', () => {
 
     expect(await screen.findByText(FAILURE_TEXT)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeDisabled();
+  });
+
+  describe('favorite star', () => {
+    afterEach(() => localStorage.clear());
+
+    it('marks the stop as a favorite bus stop from the header', async () => {
+      const user = userEvent.setup();
+      await renderDetail();
+      await screen.findByRole('heading', { name: 'Puerta del Sol' });
+
+      const star = screen.getByRole('button', { name: 'Favorita' });
+      await user.click(star);
+
+      expect(star).toHaveAttribute('aria-pressed', 'true');
+      expect(localStorage.getItem(BUS_FAVORITES_STORAGE_KEY)).toBe('["72"]');
+    });
+
+    it('has no star while the stop loads', async () => {
+      server.use(http.get(`${BUS_STOPS_URL}/:number`, () => delay('infinite')));
+      await renderDetail();
+
+      expect(await screen.findByRole('heading', { name: 'Parada 72' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Favorita' })).not.toBeInTheDocument();
+    });
+
+    it('has no star for a stop that is not found', async () => {
+      await renderDetail('99999999');
+
+      await screen.findByRole('heading', { name: 'Parada no encontrada' });
+      expect(screen.queryByRole('button', { name: 'Favorita' })).not.toBeInTheDocument();
+    });
+
+    it('has no star after a load error', async () => {
+      failDetail(BAD_GATEWAY);
+      await renderDetail();
+
+      await screen.findByText(FAILURE_TEXT);
+      expect(screen.queryByRole('button', { name: 'Favorita' })).not.toBeInTheDocument();
+    });
   });
 });

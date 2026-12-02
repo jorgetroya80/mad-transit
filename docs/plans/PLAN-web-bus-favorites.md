@@ -48,7 +48,7 @@ T2 y T3 no dependen entre sí; van en serie porque comparten la rama.
   - Archivos: `shared/config/{constants,index,index.test}.ts`, `features/toggle-favorite/{index.ts,model/useFavorites{,.test}.ts(x),ui/FavoriteButton{,.test}.tsx,lib/pickFavorites{,.test}.ts}`, `widgets/station-list/{model/useFavoriteStations.ts,ui/FavoriteStations.tsx}`, `widgets/station-card/ui/{StationSheet,SelectedStationCard}.tsx`, spec, plan, capability map.
   - Dependencias: ninguna.
 
-- [ ] **T2: la estrella en la parada abierta** (S, ~40 min)
+- [x] **T2: la estrella en la parada abierta** (S, ~40 min)
   - Descripción: test primero en `BusStopCard.test.tsx` y `StopSheet.test.tsx`. `SelectedStopCard` y `StopSheetHeader` pasan `<FavoriteButton service="bus" number={number} />` como `titleAction` de `Card.Header`, solo con `detail.stop` (supuesto 4).
   - Aceptación:
     - Con la parada cargada, «Favorita» con `aria-pressed="false"`; pulsarla la pone a `true` y la guarda en `mad-transit:bus-favorites` (SC1).
@@ -108,3 +108,4 @@ Ninguna.
 - 2026-12-02: plan creado a partir de la spec aprobada.
 - 2026-12-02: plan aprobado por el usuario.
 - 2026-12-02: T1 hecha. Cambio frente a la decisión de las claves: en lugar de sustituir `FAVORITES_STORAGE_KEY` y `FAVORITES_OPEN_STORAGE_KEY` por un mapa, se mantienen y se añaden `BUS_FAVORITES_STORAGE_KEY` y `BUS_FAVORITES_OPEN_STORAGE_KEY`; el mapa servicio → clave vive en `useFavorites`. Sustituirlas habría reescrito aserciones de BiciMAD que el floor guard marca. `useFavorites(service)` y `<FavoriteButton service number />` con `service: 'bicimad' | 'bus'` obligatorio; BiciMAD pasa `'bicimad'`. `pickFavorites` y su test se mueven con `git mv` a `features/toggle-favorite/lib` y se exportan. Tests en rojo primero: las claves de bus en `shared/config` y las favoritas de bus separadas de las de BiciMAD con el mismo número (SC5). `pnpm check:task` en verde: floor guard clean, 2547 tests, 1 `skip` que ya existía, `depcruise` sin violaciones.
+- 2026-12-02: T2 hecha. `SelectedStopCard` y `StopSheetHeader` pasan `<FavoriteButton service="bus" number={number} />` como `titleAction` de `Card.Header`, solo con `detail.stop`. 8 tests nuevos (4 en `BusStopCard.test.tsx`, 4 en `StopSheet.test.tsx`): los 2 de marcar en rojo primero; los 6 de «sin estrella» (cargando, `404`, `502`) ya pasaban y quedan como guarda. Los tests de axe de la ficha y del sheet ya cubren la estrella. `pnpm check:task` en verde: floor guard clean, 2555 tests, 1 `skip` que ya existía, 100 % de 13 líneas cambiadas cubiertas, `depcruise` sin violaciones.
