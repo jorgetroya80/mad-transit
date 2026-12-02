@@ -1,7 +1,7 @@
 # Plan: web-bus-favorites
 
 - Created: 2026-12-02
-- Status: **approved** (2026-12-02)
+- Status: **implemented** (2026-12-02)
 - Spec: [SPEC-web-bus-favorites.md](../specs/SPEC-web-bus-favorites.md)
 
 ## Overview
@@ -87,7 +87,7 @@ T2 y T3 no dependen entre sí; van en serie porque comparten la rama.
   - desmarcar: la sección desaparece;
   - BiciMAD: sus favoritas siguen como antes y la estación 72 no aparece marcada.
 - [x] `pnpm check:task` en verde, con el resultado real en el changelog (SC7).
-- [ ] Permiso del usuario para hacer push, abrir el PR y hacer el merge. Tras el merge, la spec, el plan y el capability map pasan a `implemented` en un PR `docs`.
+- [x] Permiso del usuario para hacer push, abrir el PR y hacer el merge. Tras el merge, la spec, el plan y el capability map pasan a `implemented` en un PR `docs`.
 
 ## Riesgos
 
@@ -114,3 +114,4 @@ Ninguna.
 - 2026-12-02: checkpoint final, prueba manual aprobada por el usuario. `pnpm check:task` en verde tras T4.
 - 2026-12-02: revisión del PR #148 (aprobada por el usuario: nit y opcionales). Comentario partido de `useStopListFocusReturn` arreglado. El plegado pasa a `useFavoritesOpen(service)` en `features/toggle-favorite`: las claves de favoritas y de plegado de los dos servicios viven en `model/storageKeys.ts`, y `FavoriteStations` y `FavoriteStops` dejan de repetir `parseOpen`. 3 tests nuevos del hook, en rojo primero porque no existía; los de BiciMAD pasan sin cambios. El supuesto 6 de la spec se ajusta al caso sin conexión con la lista ya cargada.
 - 2026-12-02: segunda revisión del PR #148 con clean-code (aprobada por el usuario: nits y opcional 1). El comentario de `FavoriteButton` vuelve encima de la función; fuera el alias `FAVORITE_NEAR_LABEL` del test; `rowButton` busca las filas con el selector de su sección, como `findRow` en BiciMAD. `pnpm check:task` en verde: floor guard clean, 2579 tests, 1 `skip` que ya existía, 100 % de 48 líneas cambiadas cubiertas.
+- 2026-12-02: mergeado en `main` con el PR #148, tras dos revisiones. `pnpm check:task` quedó en verde. Spec, plan y capability map pasan a `implemented`.
