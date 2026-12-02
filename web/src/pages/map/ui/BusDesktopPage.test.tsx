@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { server } from '@/shared/api/mocks/node';
+import { BUS_FAVORITES_STORAGE_KEY } from '@/shared/config';
 import type { ComponentProps } from 'react';
 import type * as SharedUi from '@/shared/ui';
 import { stubMatchMedia } from '../../../../test/matchMedia';
@@ -51,6 +52,20 @@ describe('BusDesktopPage', () => {
     server.events.removeAllListeners();
     Reflect.deleteProperty(navigator, 'geolocation');
     map.props = [];
+    localStorage.clear();
+  });
+
+  it('returns the focus to the favorite row the stop was opened from', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(BUS_FAVORITES_STORAGE_KEY, JSON.stringify(['72']));
+    await renderDesktop();
+    const favorites = await screen.findByRole('region', { name: 'Favoritas · 1' });
+    const favoriteRow = await within(favorites).findByRole('button', { name: /^Parada 72/ });
+
+    await user.click(favoriteRow);
+    await user.click(await screen.findByRole('button', { name: 'Cerrar la ficha de la parada' }));
+
+    expect(within(favorites).getByRole('button', { name: /^Parada 72/ })).toHaveFocus();
   });
 
   it('marks the stop of ?stop on the map without its popup, and leaves room for the card', async () => {

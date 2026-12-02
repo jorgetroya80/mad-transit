@@ -68,7 +68,7 @@ T2 y T3 no dependen entre sí; van en serie porque comparten la rama.
   - Archivos: `widgets/bus-stop-list/{model/useFavoriteStops.ts,ui/FavoriteStops.tsx,ui/BusStopList.tsx,ui/BusStopList.test.tsx}`.
   - Dependencias: T1.
 
-- [ ] **T4: el foco vuelve a la fila de su sección** (S, ~45 min)
+- [x] **T4: el foco vuelve a la fila de su sección** (S, ~45 min)
   - Descripción: test primero en `useStopListFocusReturn.test.tsx`: con la misma parada en «Favoritas» y en «Paradas cercanas», abrirla desde «Favoritas» y cerrarla deja el foco en la fila de «Favoritas»; sin origen, en el primer encabezado. Después, cada sección lleva `data-stop-list` con su nombre y el hook recuerda sección y número (supuesto 7). Un test de página por pantalla.
   - Aceptación:
     - Abrir desde «Favoritas» y cerrar devuelve el foco a esa fila, en escritorio y en móvil (SC3).
@@ -80,13 +80,13 @@ T2 y T3 no dependen entre sí; van en serie porque comparten la rama.
 
 ### Checkpoint final
 
-- [ ] Prueba manual en `pnpm --filter web dev:mock`, a 1440 px y a 390 px:
+- [x] Prueba manual en `pnpm --filter web dev:mock`, a 1440 px y a 390 px:
   - `/?service=bus&stop=72`: marcar la estrella y cerrar; «Favoritas» sale arriba;
   - abrir la favorita desde su fila y cerrar: el foco vuelve a esa fila;
   - recargar: siguen la favorita y el plegado;
   - desmarcar: la sección desaparece;
   - BiciMAD: sus favoritas siguen como antes y la estación 72 no aparece marcada.
-- [ ] `pnpm check:task` en verde, con el resultado real en el changelog (SC7).
+- [x] `pnpm check:task` en verde, con el resultado real en el changelog (SC7).
 - [ ] Permiso del usuario para hacer push, abrir el PR y hacer el merge. Tras el merge, la spec, el plan y el capability map pasan a `implemented` en un PR `docs`.
 
 ## Riesgos
@@ -110,3 +110,5 @@ Ninguna.
 - 2026-12-02: T1 hecha. Cambio frente a la decisión de las claves: en lugar de sustituir `FAVORITES_STORAGE_KEY` y `FAVORITES_OPEN_STORAGE_KEY` por un mapa, se mantienen y se añaden `BUS_FAVORITES_STORAGE_KEY` y `BUS_FAVORITES_OPEN_STORAGE_KEY`; el mapa servicio → clave vive en `useFavorites`. Sustituirlas habría reescrito aserciones de BiciMAD que el floor guard marca. `useFavorites(service)` y `<FavoriteButton service number />` con `service: 'bicimad' | 'bus'` obligatorio; BiciMAD pasa `'bicimad'`. `pickFavorites` y su test se mueven con `git mv` a `features/toggle-favorite/lib` y se exportan. Tests en rojo primero: las claves de bus en `shared/config` y las favoritas de bus separadas de las de BiciMAD con el mismo número (SC5). `pnpm check:task` en verde: floor guard clean, 2547 tests, 1 `skip` que ya existía, `depcruise` sin violaciones.
 - 2026-12-02: T2 hecha. `SelectedStopCard` y `StopSheetHeader` pasan `<FavoriteButton service="bus" number={number} />` como `titleAction` de `Card.Header`, solo con `detail.stop`. 8 tests nuevos (4 en `BusStopCard.test.tsx`, 4 en `StopSheet.test.tsx`): los 2 de marcar en rojo primero; los 6 de «sin estrella» (cargando, `404`, `502`) ya pasaban y quedan como guarda. Los tests de axe de la ficha y del sheet ya cubren la estrella. `pnpm check:task` en verde: floor guard clean, 2555 tests, 1 `skip` que ya existía, 100 % de 13 líneas cambiadas cubiertas, `depcruise` sin violaciones.
 - 2026-12-02: T3 hecha. `useFavoriteStops` toma `useAllStops` con `pickFavorites` y `useFavorites('bus')`, y copia `distanceMeters` de las cercanas que ya tiene la lista. `FavoriteStops` pinta el `Disclosure` «Favoritas · N» (`star-filled`, `h3`) con `BusStopRows` y el plegado en `mad-transit:bus-favorites-open`; va tras los avisos y antes de «Paradas cercanas», como en BiciMAD. 7 tests nuevos en `BusStopList.test.tsx`: los 4 de la sección con favoritas (orden y distancias, abrir, plegado que persiste, axe) en rojo primero; los de sin favoritas, valores corruptos y lista completa que falla ya pasaban. Sin test propio: sin conexión y refresco fallido con datos. Los dos dependen de que React Query no tenga datos o los conserve, y `useFavoriteStops` solo mira `data`. `pnpm check:task` en verde: floor guard clean, 2566 tests, 1 `skip` que ya existía, 100 % de 14 líneas cambiadas cubiertas, `depcruise` sin violaciones.
+- 2026-12-02: T4 hecha. `useStopListFocusReturn` recuerda `{ section, number }` del clic (como `rowOriginOf` en BiciMAD) y busca la fila en esa sección; sin origen, enfoca el primer `h3` de una sección, que con favoritas es el de «Favoritas». La lista nombra sus secciones: `data-stop-list="favorites"` en un envoltorio de `FavoriteStops` y `data-stop-list="nearby"` en «Paradas cercanas». Tests en rojo primero: abrir desde «Paradas cercanas» con la misma parada en las dos secciones (el hook enfocaba la fila de favoritas), y un test de página por pantalla (abrir desde «Favoritas» y cerrar). Los de abrir desde «Favoritas» y sin origen ya pasaban. Los tests de foco de web-bus-stop-card y web-bus-stop-sheet pasan sin cambios. `pnpm check:task` en verde: floor guard clean, 2571 tests, 1 `skip` que ya existía, 100 % de 46 líneas cambiadas cubiertas, `depcruise` sin violaciones.
+- 2026-12-02: checkpoint final, prueba manual aprobada por el usuario. `pnpm check:task` en verde tras T4.

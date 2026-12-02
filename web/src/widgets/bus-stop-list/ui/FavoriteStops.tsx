@@ -22,16 +22,19 @@ export function FavoriteStops({ nearby, selectedNumber, onSelect }: FavoriteStop
   const [isOpen, setOpen] = useLocalStorage(BUS_FAVORITES_OPEN_STORAGE_KEY, parseOpen, true);
 
   if (stops.length === 0) return null;
+  // The wrapper carries the section name the page uses to return the focus to a row.
   return (
-    <Disclosure
-      open={isOpen}
-      onOpenChange={setOpen}
-      title="Favoritas"
-      count={String(stops.length)}
-      icon="star-filled"
-      headingLevel={3}
-    >
-      <BusStopRows stops={stops} selectedNumber={selectedNumber} onSelect={onSelect} />
-    </Disclosure>
+    <div data-stop-list="favorites">
+      <Disclosure
+        open={isOpen}
+        onOpenChange={setOpen}
+        title="Favoritas"
+        count={String(stops.length)}
+        icon="star-filled"
+        headingLevel={3}
+      >
+        <BusStopRows stops={stops} selectedNumber={selectedNumber} onSelect={onSelect} />
+      </Disclosure>
+    </div>
   );
 }

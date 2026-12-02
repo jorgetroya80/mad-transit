@@ -90,8 +90,12 @@ export function BusStopList({
       ) : null}
       <FavoriteStops nearby={list.stops} selectedNumber={number} onSelect={select} />
       {/* `data-stop-list` and the focusable heading (`tabIndex={-1}`, no tab stop) let the page
-          return the focus here when the stop card closes. */}
-      <section data-stop-list="" aria-label="Paradas cercanas" className="flex flex-col gap-2">
+          return the focus here when the stop closes. */}
+      <section
+        data-stop-list="nearby"
+        aria-label="Paradas cercanas"
+        className="flex flex-col gap-2"
+      >
         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
           <h3 tabIndex={-1} className="text-section text-fg focus-ring">
             Paradas cercanas
