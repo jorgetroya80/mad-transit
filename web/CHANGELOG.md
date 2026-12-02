@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/jorgetroya80/mad-transit/compare/web-v0.16.0...web-v0.17.0) (2026-12-02)
+
+
+### Features
+
+* **web:** credit EMT in the bus stop list and the open stop ([#151](https://github.com/jorgetroya80/mad-transit/issues/151)) ([0fadfdb](https://github.com/jorgetroya80/mad-transit/commit/0fadfdb7d9938e6ec714b5615c575e69f129e5a9))
+
 ## [0.16.0](https://github.com/jorgetroya80/mad-transit/compare/web-v0.15.0...web-v0.16.0) (2026-12-02)
 
 
