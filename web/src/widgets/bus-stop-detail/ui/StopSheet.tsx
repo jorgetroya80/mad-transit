@@ -4,7 +4,7 @@ import type { ArrivalRef } from '@/entities/bus-stop';
 import { useSelectedStop } from '@/features/select-stop';
 import { FavoriteButton } from '@/features/toggle-favorite';
 import { type GeoPosition, useCloseOnEscape } from '@/shared/lib';
-import { Card, EmptyState, IconButton, StaleNotice } from '@/shared/ui';
+import { Card, DataAttribution, EmptyState, IconButton, StaleNotice } from '@/shared/ui';
 import { stopMeta } from '../lib/stopMeta';
 import { useStopDetail } from '../model/useStopDetail';
 import { Arrivals } from './Arrivals';
@@ -97,13 +97,17 @@ function BodyContent({ number, center, shownArrival, onToggleOnMap }: StopSheetB
   );
 }
 
+// The list and its EMT credit unmount while the stop is open, so the stop credits EMT itself.
 export function StopSheetBody(props: StopSheetBodyProps) {
   const { clear } = useSelectedStop();
   const escapeRef = useCloseOnEscape(clear);
 
   return (
-    <div ref={escapeRef} className="flex flex-col gap-4">
+    <div ref={escapeRef} className="flex min-h-full flex-col gap-4">
       <BodyContent {...props} />
+      <footer className="mt-auto">
+        <DataAttribution />
+      </footer>
     </div>
   );
 }
