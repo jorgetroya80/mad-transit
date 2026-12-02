@@ -4,8 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { busStopsFixture, nearbyBusStopsFixture } from '@/shared/api/mocks/fixtures';
 import { server } from '@/shared/api/mocks/node';
-import { env } from '@/shared/config';
+import { BUS_FAVORITES_OPEN_STORAGE_KEY, BUS_FAVORITES_STORAGE_KEY, env } from '@/shared/config';
 import type { GeoPosition } from '@/shared/lib';
+import { expectNoAxeViolations } from '../../../../test/axe';
 import { renderWithRouter } from '../../../../test/renderWithRouter';
 import { findStaleNotice } from '../../../../test/staleNotice';
 import { BusStopList } from './BusStopList';
@@ -205,6 +206,129 @@ describe('BusStopList', () => {
 
       await renderList({ layout: 'mobile' });
       expect(screen.queryByText('Ordenadas por distancia')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('favorites', () => {
+    // Stop 73 is beyond the nearby radius: only the full list has it.
+    const farStop = {
+      number: '73',
+      name: 'Sevilla',
+      lat: 40.4172,
+      lon: -3.701,
+      lines: ['5'],
+    };
+    const FAR_LABEL = 'Parada 73, Sevilla, Líneas 5';
+    const FAVORITE_NEAR_LABEL = NEARBY_LABEL;
+
+    function saveFavorites(numbers: string[]) {
+      localStorage.setItem(BUS_FAVORITES_STORAGE_KEY, JSON.stringify(numbers));
+    }
+
+    function respondAllStops(resolver: () => Response) {
+      server.use(
+        http.get(BUS_STOPS_URL, ({ request }) =>
+          new URL(request.url).searchParams.has('near')
+            ? HttpResponse.json(nearbyBusStopsFixture)
+            : resolver(),
+        ),
+      );
+    }
+
+    beforeEach(() => {
+      respondAllStops(() =>
+        HttpResponse.json({ ...busStopsFixture, stops: [...busStopsFixture.stops, farStop] }),
+      );
+    });
+
+    afterEach(() => localStorage.clear());
+
+    function favoritesRegion() {
+      return screen.findByRole('region', { name: /^Favoritas/ });
+    }
+
+    it('shows no favorites section without favorites', async () => {
+      await renderList();
+      await screen.findByRole('button', { name: NEARBY_LABEL });
+
+      expect(screen.queryByRole('button', { name: /^Favoritas/ })).not.toBeInTheDocument();
+    });
+
+    it('lists the favorites above the nearby stops, in the order they were marked', async () => {
+      saveFavorites(['73', '72']);
+      await renderList();
+
+      const favorites = await favoritesRegion();
+      const rows = await within(favorites).findAllByRole('button', { name: /^Parada/ });
+      expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
+        FAR_LABEL,
+        FAVORITE_NEAR_LABEL,
+      ]);
+      expect(screen.getByRole('button', { name: 'Favoritas · 2' })).toBeInTheDocument();
+      const nearbyHeading = screen.getByRole('heading', { name: 'Paradas cercanas' });
+      expect(favorites.compareDocumentPosition(nearbyHeading)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+
+    it('opens a favorite stop from its row', async () => {
+      const user = userEvent.setup();
+      saveFavorites(['73']);
+      const { router } = await renderList();
+
+      await user.click(
+        await within(await favoritesRegion()).findByRole('button', { name: FAR_LABEL }),
+      );
+
+      expect(router.state.location.href).toBe('/?service=bus&stop=73');
+    });
+
+    it('folds the favorites and remembers it', async () => {
+      const user = userEvent.setup();
+      saveFavorites(['73']);
+      const { unmount } = await renderList();
+      const header = await screen.findByRole('button', { name: 'Favoritas · 1' });
+
+      await user.click(header);
+
+      expect(header).toHaveAttribute('aria-expanded', 'false');
+      expect(localStorage.getItem(BUS_FAVORITES_OPEN_STORAGE_KEY)).toBe('false');
+      unmount();
+      await renderList();
+      expect(await screen.findByRole('button', { name: 'Favoritas · 1' })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+    });
+
+    it('ignores corrupt stored values', async () => {
+      localStorage.setItem(BUS_FAVORITES_STORAGE_KEY, '{not json');
+      localStorage.setItem(BUS_FAVORITES_OPEN_STORAGE_KEY, '"folded"');
+
+      await renderList();
+
+      expect(await screen.findByRole('button', { name: NEARBY_LABEL })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Favoritas/ })).not.toBeInTheDocument();
+    });
+
+    it('shows no favorites section while the full list fails', async () => {
+      respondAllStops(() =>
+        HttpResponse.json({ title: 'Bad Gateway', status: BAD_GATEWAY }, { status: BAD_GATEWAY }),
+      );
+      saveFavorites(['73']);
+
+      await renderList();
+
+      expect(await screen.findByRole('button', { name: NEARBY_LABEL })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Favoritas/ })).not.toBeInTheDocument();
+    });
+
+    it('has no axe violations with favorites', async () => {
+      saveFavorites(['73', '72']);
+      const { container } = await renderList();
+      await within(await favoritesRegion()).findAllByRole('button', { name: /^Parada/ });
+
+      await expect(expectNoAxeViolations(container)).resolves.toBeUndefined();
     });
   });
 });
