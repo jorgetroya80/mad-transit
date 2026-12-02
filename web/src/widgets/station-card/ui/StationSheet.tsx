@@ -45,7 +45,11 @@ export function StationSheetHeader({ number, center, headingRef }: StationSheetH
               onClick={clear}
             />
           }
-          titleAction={heading.station ? <FavoriteButton number={heading.station.number} /> : null}
+          titleAction={
+            heading.station ? (
+              <FavoriteButton service="bicimad" number={heading.station.number} />
+            ) : null
+          }
         />
       </Card>
     </div>

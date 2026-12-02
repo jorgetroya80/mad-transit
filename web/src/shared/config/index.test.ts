@@ -1,4 +1,6 @@
 import {
+  BUS_FAVORITES_OPEN_STORAGE_KEY,
+  BUS_FAVORITES_STORAGE_KEY,
   env,
   FAVORITES_STORAGE_KEY,
   GEOLOCATION_MAX_AGE_MS,
@@ -93,6 +95,11 @@ describe('shared/config public API', () => {
 
   it('stores favorites under a namespaced key', () => {
     expect(FAVORITES_STORAGE_KEY).toBe('bicimad-now:favorites');
+  });
+
+  it('stores the bus stop favorites and their fold under their own keys', () => {
+    expect(BUS_FAVORITES_STORAGE_KEY).toBe('mad-transit:bus-favorites');
+    expect(BUS_FAVORITES_OPEN_STORAGE_KEY).toBe('mad-transit:bus-favorites-open');
   });
 
   it('caches the stations under namespaced keys', () => {

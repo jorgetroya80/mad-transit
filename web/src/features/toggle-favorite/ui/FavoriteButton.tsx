@@ -1,10 +1,12 @@
 import { IconButton } from '@/shared/ui';
-import { useFavorites } from '../model/useFavorites';
+import { type FavoriteService, useFavorites } from '../model/useFavorites';
 
 // A toggle button keeps the same name in both states (WAI-ARIA APG): aria-pressed tells
 // whether it is on, and the design's action words go in the tooltip only.
-export function FavoriteButton({ number }: { number: string }) {
-  const { isFavorite, toggle } = useFavorites();
+type FavoriteButtonProps = { service: FavoriteService; number: string };
+
+export function FavoriteButton({ service, number }: FavoriteButtonProps) {
+  const { isFavorite, toggle } = useFavorites(service);
   const pressed = isFavorite(number);
 
   return (
