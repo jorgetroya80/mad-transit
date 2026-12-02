@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/jorgetroya80/mad-transit/compare/web-v0.15.0...web-v0.16.0) (2026-12-02)
+
+
+### Features
+
+* **web:** add favorite bus stops ([#148](https://github.com/jorgetroya80/mad-transit/issues/148)) ([6cc00dd](https://github.com/jorgetroya80/mad-transit/commit/6cc00dd6bbbff380e4511fe3a0344d88556ab620))
+
 ## [0.15.0](https://github.com/jorgetroya80/mad-transit/compare/web-v0.14.0...web-v0.15.0) (2026-11-28)
 
 
