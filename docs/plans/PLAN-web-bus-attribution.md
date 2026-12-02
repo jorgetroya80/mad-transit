@@ -60,7 +60,7 @@ T2 no depende del código de T1. Va detrás porque el test de «un solo enlace»
     - spec, plan y capability map
   - Dependencias: ninguna.
 
-- [ ] **T2: la atribución al pie de la parada abierta en móvil** (S, ~30 min)
+- [x] **T2: la atribución al pie de la parada abierta en móvil** (S, ~30 min)
   - Descripción:
     - Primero los tests en `StopSheet.test.tsx`: `StopSheetBody` muestra el enlace con la parada cargada, mientras carga, con `404` y con `502`.
     - Después, un test en «below md» de `BusPages.test.tsx`: con `?stop=72` hay un solo enlace en la pantalla.
@@ -78,13 +78,13 @@ T2 no depende del código de T1. Va detrás porque el test de «un solo enlace»
 
 ### Checkpoint final
 
-- [ ] Prueba manual en `pnpm --filter web dev:mock`:
+- [x] Prueba manual en `pnpm --filter web dev:mock`:
   - A 1440 px, en `/?service=bus`, la atribución sale al pie del panel. Al abrir una parada, el pie sigue y la ficha no la repite.
   - A 390 px, con el sheet en `half` y en `full`, la atribución sale al final de la lista.
   - A 390 px, en `/?service=bus&stop=72`, la atribución sale al final de la parada.
   - El enlace abre la web de la EMT en otra pestaña.
   - BiciMAD sigue igual.
-- [ ] `pnpm check:task` en verde, con el resultado real en el changelog (SC6).
+- [x] `pnpm check:task` en verde, con el resultado real en el changelog (SC6).
 - [ ] Permiso del usuario para hacer push, abrir el PR y hacer el merge.
 - [ ] Tras el merge, un PR `docs` pasa la spec, el plan y el capability map a `implemented`.
 
@@ -105,3 +105,5 @@ Ninguna.
 - 2026-12-02: plan creado a partir de la spec aprobada.
 - 2026-12-02: plan aprobado por el usuario al lanzar `/agent-skills:build auto`.
 - 2026-12-02: T1 hecha. `BusPanel` envuelve la lista en `flex flex-1 flex-col gap-4` con un `<footer className="mt-auto">` y `DataAttribution`. En móvil, el envoltorio con `panelRef` de `BusMobileSheet` pasa a `flex min-h-full flex-col`. Tres tests nuevos en `BusPages.test.tsx`, los tres en rojo primero: el enlace al pie del panel «Paradas», un solo enlace con la ficha abierta y el enlace al pie de la lista del sheet. `pnpm check:task` en verde: floor guard clean, 2582 tests, 1 `skip` que ya existía, 100 % de 7 líneas cambiadas cubiertas, `depcruise` sin violaciones. `tsc --noEmit` en verde.
+- 2026-12-02: T2 hecha. `StopSheetBody` pasa a `flex min-h-full flex-col gap-4` y acaba con un `<footer className="mt-auto">` con `DataAttribution`, como `StationSheetBody`. Cinco tests nuevos, todos en rojo primero: cuatro en `StopSheet.test.tsx` (con datos, cargando, `404` y `502`) y uno en `BusPages.test.tsx` (un solo enlace, en el cuerpo del sheet, con `?stop=72`). El lint (`vitest/expect-expect`) no cuenta un helper con `expect` dentro, así que la aserción va en cada test. `pnpm check:task` en verde: floor guard clean, 2587 tests, 1 `skip` que ya existía, 100 % de 10 líneas cambiadas cubiertas, `depcruise` sin violaciones.
+- 2026-12-02: checkpoint final, prueba manual aprobada por el usuario. `pnpm check:task` en verde tras T2.

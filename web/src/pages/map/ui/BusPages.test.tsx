@@ -218,6 +218,18 @@ describe('bus pages', () => {
       );
     });
 
+    it('credits EMT once, at the foot of the open stop, in place of the list', async () => {
+      await renderBus('/?service=bus&stop=72');
+
+      await screen.findByRole('list', { name: 'Líneas de la parada' });
+      const links = await screen.findAllByRole('link', { name: 'EMT de Madrid' });
+      expect(links).toHaveLength(1);
+      const body = document.getElementById(
+        sheetHandle('Ocultar detalle').getAttribute('aria-controls') ?? '',
+      ) as HTMLElement;
+      expect(body).toContainElement(links[0] ?? null);
+    });
+
     it('shows the detail of ?stop in the sheet', async () => {
       await renderBus('/?service=bus&stop=72');
 

@@ -268,4 +268,41 @@ describe('StopSheetHeader and StopSheetBody', () => {
       expect(screen.queryByRole('button', { name: 'Favorita' })).not.toBeInTheDocument();
     });
   });
+
+  describe('EMT credit', () => {
+    function findEmtLink() {
+      return screen.findByRole('link', { name: 'EMT de Madrid' });
+    }
+
+    it('credits EMT at the foot of a loaded stop', async () => {
+      await renderDetail();
+
+      await findLines();
+      expect(await findEmtLink()).toHaveAttribute('href', 'https://www.emtmadrid.es');
+    });
+
+    it('credits EMT while the stop loads', async () => {
+      server.use(http.get(`${BUS_STOPS_URL}/:number`, () => delay('infinite')));
+
+      await renderDetail();
+
+      expect(await findEmtLink()).toHaveAttribute('href', 'https://www.emtmadrid.es');
+    });
+
+    it('credits EMT for a stop that is not found', async () => {
+      await renderDetail('99999999');
+
+      await screen.findByRole('heading', { name: 'Parada no encontrada' });
+      expect(await findEmtLink()).toHaveAttribute('href', 'https://www.emtmadrid.es');
+    });
+
+    it('credits EMT when the stop fails to load', async () => {
+      failDetail(BAD_GATEWAY);
+
+      await renderDetail();
+
+      expect(await screen.findByText(FAILURE_TEXT)).toBeInTheDocument();
+      expect(await findEmtLink()).toHaveAttribute('href', 'https://www.emtmadrid.es');
+    });
+  });
 });
