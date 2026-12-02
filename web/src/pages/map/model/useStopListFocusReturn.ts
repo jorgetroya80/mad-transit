@@ -43,11 +43,10 @@ type SheetFocusTargets = {
   listFallback: RefObject<HTMLElement | null>;
 };
 
-// On close the focus goes back to the row the stop was opened from, in its section, or to the first
-// list heading when
-// it came from the map, the search or a link. On desktop the list stays beside the stop card, so
-// opening a stop never moves the focus. In the sheet (`sheet`) the row unmounts: a stop opened
-// from it moves the focus to the stop name.
+// On close the focus goes back to the row the stop was opened from, in its section, or to the
+// first list heading when it came from the map, the search or a link. On desktop the list stays
+// beside the stop card, so opening a stop never moves the focus. In the sheet (`sheet`) the row
+// unmounts: a stop opened from it moves the focus to the stop name.
 export function useStopListFocusReturn(openStop: string | undefined, sheet?: SheetFocusTargets) {
   const panelRef = useRef<HTMLElement | null>(null);
   const originRef = useRef<RowOrigin | undefined>(undefined);

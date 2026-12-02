@@ -1,5 +1,6 @@
 import { IconButton } from '@/shared/ui';
-import { type FavoriteService, useFavorites } from '../model/useFavorites';
+import type { FavoriteService } from '../model/storageKeys';
+import { useFavorites } from '../model/useFavorites';
 
 // A toggle button keeps the same name in both states (WAI-ARIA APG): aria-pressed tells
 // whether it is on, and the design's action words go in the tooltip only.

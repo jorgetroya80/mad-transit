@@ -1,15 +1,7 @@
 import { useCallback } from 'react';
-import { BUS_FAVORITES_STORAGE_KEY, FAVORITES_STORAGE_KEY } from '@/shared/config';
 import { useLocalStorage } from '@/shared/lib';
 import { parseFavorites } from './parseFavorites';
-
-// BiciMAD stations and bus stops share numbers ("72" is both), so each keeps its own list.
-export type FavoriteService = 'bicimad' | 'bus';
-
-const STORAGE_KEYS = {
-  bicimad: FAVORITES_STORAGE_KEY,
-  bus: BUS_FAVORITES_STORAGE_KEY,
-} as const satisfies Record<FavoriteService, string>;
+import { FAVORITES_KEYS, type FavoriteService } from './storageKeys';
 
 const NO_FAVORITES: readonly string[] = [];
 
@@ -21,7 +13,7 @@ export type Favorites = {
 
 export function useFavorites(service: FavoriteService): Favorites {
   const [favorites, setFavorites] = useLocalStorage(
-    STORAGE_KEYS[service],
+    FAVORITES_KEYS[service],
     parseFavorites,
     NO_FAVORITES,
   );
