@@ -18,13 +18,10 @@ function rowOriginOf(target: EventTarget | null): RowOrigin | undefined {
   return { section, number };
 }
 
+// Section names are the list's own constants; the number is compared, not put in the selector.
 function rowButton(panel: HTMLElement, { section, number }: RowOrigin): HTMLElement | undefined {
-  const rows = panel.querySelectorAll<HTMLElement>(ROW_SELECTOR);
-  const row = Array.from(rows).find(
-    (item) =>
-      item.dataset.stopNumber === number &&
-      item.closest<HTMLElement>(SECTION_SELECTOR)?.dataset.stopList === section,
-  );
+  const rows = panel.querySelectorAll<HTMLElement>(`[data-stop-list="${section}"] ${ROW_SELECTOR}`);
+  const row = Array.from(rows).find((item) => item.dataset.stopNumber === number);
   return row?.querySelector<HTMLElement>('button') ?? undefined;
 }
 

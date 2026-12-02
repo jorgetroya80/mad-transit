@@ -219,7 +219,6 @@ describe('BusStopList', () => {
       lines: ['5'],
     };
     const FAR_LABEL = 'Parada 73, Sevilla, Líneas 5';
-    const FAVORITE_NEAR_LABEL = NEARBY_LABEL;
 
     function saveFavorites(numbers: string[]) {
       localStorage.setItem(BUS_FAVORITES_STORAGE_KEY, JSON.stringify(numbers));
@@ -260,10 +259,7 @@ describe('BusStopList', () => {
 
       const favorites = await favoritesRegion();
       const rows = await within(favorites).findAllByRole('button', { name: /^Parada/ });
-      expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
-        FAR_LABEL,
-        FAVORITE_NEAR_LABEL,
-      ]);
+      expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([FAR_LABEL, NEARBY_LABEL]);
       expect(screen.getByRole('button', { name: 'Favoritas · 2' })).toBeInTheDocument();
       const nearbyHeading = screen.getByRole('heading', { name: 'Paradas cercanas' });
       expect(favorites.compareDocumentPosition(nearbyHeading)).toBe(
