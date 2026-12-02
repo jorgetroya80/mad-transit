@@ -55,6 +55,10 @@ function sheetHandle(name: string) {
   return screen.getByRole('button', { name });
 }
 
+function emtLinks() {
+  return screen.getAllByRole('link', { name: 'EMT de Madrid' });
+}
+
 describe('bus pages', () => {
   beforeEach(() => stubGeolocation());
   afterEach(() => {
@@ -95,6 +99,25 @@ describe('bus pages', () => {
       await user.type(screen.getByRole('searchbox', { name: 'Buscar parada' }), '72{Enter}');
 
       await waitFor(() => expect(router.state.location.href).toBe('/?service=bus&stop=72'));
+    });
+
+    it('credits EMT at the foot of the Paradas panel', async () => {
+      await renderBus('/?service=bus');
+
+      const panel = screen.getByRole('region', { name: 'Paradas' });
+      expect(await within(panel).findByRole('link', { name: 'EMT de Madrid' })).toHaveAttribute(
+        'href',
+        'https://www.emtmadrid.es',
+      );
+    });
+
+    it('credits EMT once with the card of ?stop open, in the panel', async () => {
+      await renderBus('/?service=bus&stop=72');
+
+      await screen.findByRole('table', { name: 'Líneas de la parada y horario de hoy' });
+      const [link] = emtLinks();
+      expect(emtLinks()).toHaveLength(1);
+      expect(screen.getByRole('region', { name: 'Paradas' })).toContainElement(link ?? null);
     });
 
     it('writes ?stop when a stop is tapped', async () => {
@@ -180,6 +203,18 @@ describe('bus pages', () => {
       expect(await screen.findByRole('button', { name: 'Ocultar detalle' })).toHaveAttribute(
         'aria-expanded',
         'true',
+      );
+    });
+
+    it('credits EMT at the foot of the stop list in the sheet', async () => {
+      await renderBus('/?service=bus');
+
+      const body = document.getElementById(
+        sheetHandle('Ocultar lista').getAttribute('aria-controls') ?? '',
+      ) as HTMLElement;
+      expect(await within(body).findByRole('link', { name: 'EMT de Madrid' })).toHaveAttribute(
+        'href',
+        'https://www.emtmadrid.es',
       );
     });
 

@@ -55,7 +55,7 @@ export function BusMobileSheet({
       }
     >
       {selectedStop === undefined ? (
-        <div ref={panelRef}>
+        <div ref={panelRef} className="flex min-h-full flex-col">
           <BusPanel location={location} layout="mobile" />
         </div>
       ) : (
