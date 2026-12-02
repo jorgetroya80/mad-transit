@@ -1,7 +1,7 @@
 # Spec: web-bus-favorites
 
 - Created: 2026-12-02
-- Status: **approved** (2026-12-02)
+- Status: **implemented** (2026-12-02)
 - Plan: [PLAN-web-bus-favorites.md](../plans/PLAN-web-bus-favorites.md)
 
 Módulo `web-bus-favorites` del [Capability Map](CAPABILITY-MAP.md). Añade favoritos de paradas de autobús, como los de estaciones de BiciMAD: una estrella en la parada abierta (ficha de escritorio y sheet de móvil) y una sección «Favoritas» arriba de la lista de paradas. La estrella sale en los tableros «Bus · escritorio — parada abierta (patrón BiciMAD)» y «Bus · móvil — parada abierta (patrón BiciMAD)» del lienzo «Mad Transit · rediseño», que es privado; la sección no tiene tablero de bus y sigue la de BiciMAD. Cierra la decisión 4 de [web-bus](SPEC-web-bus.md) y la decisión 1 de [web-bus-stop-card](SPEC-web-bus-stop-card.md) y [web-bus-stop-sheet](SPEC-web-bus-stop-sheet.md). No cambia el API ni el cliente.
@@ -145,3 +145,4 @@ Ninguna.
 - 2026-12-02: decisión 1 del usuario: claves `mad-transit:bus-favorites` y `mad-transit:bus-favorites-open`. Cierra la pregunta abierta.
 - 2026-12-02: aprobada por el usuario. Plan: PLAN-web-bus-favorites.md.
 - 2026-12-02: tras la revisión del PR #148: el supuesto 6 aclara que, sin conexión, la sección sigue si la lista completa ya se cargó en la sesión. El plegado pasa a `useFavoritesOpen(service)` en `features/toggle-favorite`, con las claves de las dos listas en un solo sitio.
+- 2026-12-02: implemented tras el merge del PR #148.
