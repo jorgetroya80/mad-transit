@@ -46,13 +46,13 @@ Cada regla dice qué comando da el veredicto. Si una regla tiene número pero no
 
 ## Measured, not yet enforced
 
-Medidos el 2026-10-29 en `main` (`ca07422`). Cada comprobación se compara con este valor; si empeora, es un hallazgo.
+Medidos el 2026-10-29 en `main` (`ca07422`); las vulnerabilidades y alertas, el 2026-12-17. Cada comprobación se compara con este valor; si empeora, es un hallazgo.
 
 | Métrica | Hoy | Dirección | Comando |
 | --- | --- | --- | --- |
 | Cobertura de líneas de web | 99.1 % | must not fall (tolerancia 0.5 %) | `pnpm --filter web test:coverage` (resumen "All files") |
-| Vulnerabilidades altas en dependencias de desarrollo | 0, tras el override de `js-yaml` (PR #78) y la subida de `vite` y `jsdom`. Medido el 2026-10-29 | must not grow | `pnpm audit --audit-level high` |
-| Alertas altas abiertas de Dependabot | npm: 0 cuando Dependabot cierre la alerta de `vite` tras el merge de la subida (era 1). Gradle: 0, tras el PR #78 (quedan 2 medias: `commons-lang3` y `kotlin-gradle-plugin`). Medido el 2026-10-29 | must not grow | `gh api repos/jorgetroya80/mad-transit/dependabot/alerts` (abiertas, severidad `high` o `critical`) |
+| Vulnerabilidades altas en dependencias de desarrollo | 3 (2 altas y 1 crítica), todas de `cross-spawn` en `api/client`, pendientes de `/fix-api-vulns`. Web: 0, tras subir `vite` a 8.3.8 (era 5 en total). Medido el 2026-12-17 | must not grow | `pnpm audit --audit-level high` |
+| Alertas altas abiertas de Dependabot | npm: 3 de `cross-spawn` cuando Dependabot cierre las 2 críticas de `vite` tras el merge de la subida (eran 5). Gradle: 0 (queda 1 media: `kotlin-gradle-plugin`). Medido el 2026-12-17 | must not grow | `gh api repos/jorgetroya80/mad-transit/dependabot/alerts` (abiertas, severidad `high` o `critical`) |
 | Hallazgos de Semgrep por debajo de alta | 6: 5 de configuración (Dependabot, `.npmrc` y `pnpm-workspace.yaml`) y 1 `detect-non-literal-regexp` en `MapPage.test.tsx` | must not grow | `check:semgrep` sin `--severity ERROR` (cuenta todo; los altos son 0) |
 
 ## Sin cubrir
