@@ -34,10 +34,11 @@ repositories {
 }
 
 // Smoke test against the real EMT: own source set (no test resources, so no fake credentials)
-val smokeTest: SourceSet by sourceSets.creating {
-    compileClasspath += sourceSets.main.get().output
-    runtimeClasspath += sourceSets.main.get().output
-}
+val smokeTest: SourceSet =
+    sourceSets.create("smokeTest") {
+        compileClasspath += sourceSets.main.get().output
+        runtimeClasspath += sourceSets.main.get().output
+    }
 
 configurations[smokeTest.implementationConfigurationName].extendsFrom(configurations.testImplementation.get())
 configurations[smokeTest.runtimeOnlyConfigurationName].extendsFrom(configurations.testRuntimeOnly.get())
@@ -105,54 +106,57 @@ tasks.test {
     finalizedBy(tasks.jacocoTestReport)
 }
 
-val dockerImageTest by tasks.registering(Test::class) {
-    description = "Builds api/Dockerfile and checks the container (needs Docker)."
-    group = "verification"
-    testClassesDirs =
-        sourceSets.test
-            .get()
-            .output.classesDirs
-    classpath = sourceSets.test.get().runtimeClasspath
-    useJUnitPlatform { includeTags("docker") }
-    // The test runs `docker build .` from the project directory
-    workingDir = projectDir
-    shouldRunAfter(tasks.test)
-}
+val dockerImageTest =
+    tasks.register<Test>("dockerImageTest") {
+        description = "Builds api/Dockerfile and checks the container (needs Docker)."
+        group = "verification"
+        testClassesDirs =
+            sourceSets.test
+                .get()
+                .output.classesDirs
+        classpath = sourceSets.test.get().runtimeClasspath
+        useJUnitPlatform { includeTags("docker") }
+        // The test runs `docker build .` from the project directory
+        workingDir = projectDir
+        shouldRunAfter(tasks.test)
+    }
 
-val generateOpenApi by tasks.registering(Test::class) {
-    description = "Writes the OpenAPI document of the public API to build/openapi/mad-transit.json (no EMT needed)."
-    group = "documentation"
-    testClassesDirs =
-        sourceSets.test
-            .get()
-            .output.classesDirs
-    classpath = sourceSets.test.get().runtimeClasspath
-    useJUnitPlatform { includeTags("openapi") }
-    val document = layout.buildDirectory.file("openapi/mad-transit.json")
-    outputs.file(document)
-    systemProperty("openapi.output", document.get().asFile.path)
-}
+val generateOpenApi =
+    tasks.register<Test>("generateOpenApi") {
+        description = "Writes the OpenAPI document of the public API to build/openapi/mad-transit.json (no EMT needed)."
+        group = "documentation"
+        testClassesDirs =
+            sourceSets.test
+                .get()
+                .output.classesDirs
+        classpath = sourceSets.test.get().runtimeClasspath
+        useJUnitPlatform { includeTags("openapi") }
+        val document = layout.buildDirectory.file("openapi/mad-transit.json")
+        outputs.file(document)
+        systemProperty("openapi.output", document.get().asFile.path)
+    }
 
 // SC10: springdoc and Swagger UI are for development only, never in the production jar
-val verifyNoSpringdocInJar by tasks.registering {
-    description = "Fails if bootJar contains springdoc or Swagger."
-    group = "verification"
-    val jar = tasks.bootJar.flatMap { it.archiveFile }
-    inputs.file(jar)
-    val forbiddenNames = listOf("springdoc", "swagger")
-    doLast {
-        val forbidden =
-            ZipFile(jar.get().asFile).use { zip ->
-                zip
-                    .entries()
-                    .asSequence()
-                    .map { it.name }
-                    .filter { name -> forbiddenNames.any(name::contains) }
-                    .toList()
-            }
-        check(forbidden.isEmpty()) { "bootJar must not contain springdoc or Swagger:\n${forbidden.joinToString("\n")}" }
+val verifyNoSpringdocInJar =
+    tasks.register("verifyNoSpringdocInJar") {
+        description = "Fails if bootJar contains springdoc or Swagger."
+        group = "verification"
+        val jar = tasks.bootJar.flatMap { it.archiveFile }
+        inputs.file(jar)
+        val forbiddenNames = listOf("springdoc", "swagger")
+        doLast {
+            val forbidden =
+                ZipFile(jar.get().asFile).use { zip ->
+                    zip
+                        .entries()
+                        .asSequence()
+                        .map { it.name }
+                        .filter { name -> forbiddenNames.any(name::contains) }
+                        .toList()
+                }
+            check(forbidden.isEmpty()) { "bootJar must not contain springdoc or Swagger:\n${forbidden.joinToString("\n")}" }
+        }
     }
-}
 
 val smokeTestTask =
     tasks.register<Test>("smokeTest") {
@@ -207,17 +211,19 @@ tasks.jacocoTestCoverageVerification {
     requireLineCoverage("shared")
 }
 
-val bicimadCoverageVerification by tasks.registering(JacocoCoverageVerification::class) {
-    description = "Checks line coverage of modules/bicimad."
-    group = "verification"
-    requireLineCoverage("modules/bicimad")
-}
+val bicimadCoverageVerification =
+    tasks.register<JacocoCoverageVerification>("bicimadCoverageVerification") {
+        description = "Checks line coverage of modules/bicimad."
+        group = "verification"
+        requireLineCoverage("modules/bicimad")
+    }
 
-val busCoverageVerification by tasks.registering(JacocoCoverageVerification::class) {
-    description = "Checks line coverage of modules/bus."
-    group = "verification"
-    requireLineCoverage("modules/bus")
-}
+val busCoverageVerification =
+    tasks.register<JacocoCoverageVerification>("busCoverageVerification") {
+        description = "Checks line coverage of modules/bus."
+        group = "verification"
+        requireLineCoverage("modules/bus")
+    }
 
 tasks.check {
     dependsOn(tasks.jacocoTestCoverageVerification, bicimadCoverageVerification, busCoverageVerification, verifyNoSpringdocInJar)
