@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.1](https://github.com/jorgetroya80/mad-transit/compare/api-v0.9.0...api-v0.9.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **api:** update Kotlin to 2.4.21 for GHSA-r937-wjx7-w2jp ([#162](https://github.com/jorgetroya80/mad-transit/issues/162)) ([6737b79](https://github.com/jorgetroya80/mad-transit/commit/6737b791b5d0fd7a4698743b35256e46fa098cbb))
+* **api:** update Spring Boot to 4.1.4 for GHSA-hjgg-fgrg-v37h ([#160](https://github.com/jorgetroya80/mad-transit/issues/160)) ([c0f38bd](https://github.com/jorgetroya80/mad-transit/commit/c0f38bd76592a1289741766b38672e106e386768))
+
 ## [0.9.0](https://github.com/jorgetroya80/mad-transit/compare/api-v0.8.0...api-v0.9.0) (2026-10-30)
 
 
