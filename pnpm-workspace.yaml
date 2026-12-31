@@ -11,9 +11,10 @@ minimumReleaseAgeExclude: ['@jorgetroya80/mad-transit-client']
 saveExact: true
 
 # @hey-api/json-schema-ref-parser 1.4.4 pins js-yaml 4.2.0 (GHSA-52cp-r559-cp3m,
-# GHSA-5p4m-2wfm-xmqj, GHSA-2883-xcg3-v3hh). Remove once a release takes 4.3.2 or later.
+# GHSA-5p4m-2wfm-xmqj, GHSA-2883-xcg3-v3hh, GHSA-2xrw-5p2q-h55j). Remove once a release takes
+# 4.3.3 or later.
 overrides:
-  'js-yaml@>=4.0.0 <4.3.2': 4.3.2
+  'js-yaml@>=4.0.0 <4.3.3': 4.3.3
   # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f: @hey-api/shared 0.5.0 pins 7.0.6.
   # Remove once an @hey-api/openapi-ts release pulls cross-spawn 7.1.1 or later.
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.2

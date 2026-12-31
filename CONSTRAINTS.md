@@ -51,7 +51,7 @@ Medidos el 2026-10-29 en `main` (`ca07422`); las vulnerabilidades y alertas, el 
 | Métrica | Hoy | Dirección | Comando |
 | --- | --- | --- | --- |
 | Cobertura de líneas de web | 99.1 % | must not fall (tolerancia 0.5 %) | `pnpm --filter web test:coverage` (resumen "All files") |
-| Vulnerabilidades altas en dependencias de desarrollo | 0, tras subir `vite` a 8.3.8 (PR #154) y el override de `cross-spawn` a 7.1.2 en `api/client` (eran 5). Medido el 2026-12-17 | must not grow | `pnpm audit --audit-level high` |
+| Vulnerabilidades altas en dependencias de desarrollo | 0, tras refrescar `es-toolkit` a 1.54.0 y subir el override de `js-yaml` a 4.3.3 (eran 2 en `main`, nuevas desde el 2026-12-17). Medido el 2026-12-31 | must not grow | `pnpm audit --audit-level high` |
 | Alertas altas abiertas de Dependabot | npm: 0 cuando Dependabot cierre las 3 de `cross-spawn` tras el merge del override (eran 5; las 2 de `vite` se cerraron con el PR #154). Gradle: 0 (queda 1 media: `kotlin-gradle-plugin`; en npm, 1 media de `semver`). Medido el 2026-12-17 | must not grow | `gh api repos/jorgetroya80/mad-transit/dependabot/alerts` (abiertas, severidad `high` o `critical`) |
 | Hallazgos de Semgrep por debajo de alta | 6: 5 de configuración (Dependabot, `.npmrc` y `pnpm-workspace.yaml`) y 1 `detect-non-literal-regexp` en `MapPage.test.tsx` | must not grow | `check:semgrep` sin `--severity ERROR` (cuenta todo; los altos son 0) |
 
